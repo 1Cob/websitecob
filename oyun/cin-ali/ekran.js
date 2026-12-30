@@ -124,7 +124,7 @@ for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) joy.addEve
 // ekran yerleşimi: dik, yan ve tablet için kendiliğinden seçilir; dövüş ortasında çevrilse de sürer
 const guvenli = () => { const c = getComputedStyle($('olcu')); return [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(v => parseFloat(v) || 0); };   // [üst, sağ, alt, sol]
 function yerlesim() {
-  const b = document.body, w = innerWidth, h = innerHeight, k = guvenli(), tl = k[3], tr = k[1], dik = b.classList.contains('touch') && h > w, ust = w > h && k[0] >= 40;
+  const b = document.body, {clientWidth: w, clientHeight: h} = document.documentElement, k = guvenli(), tl = k[3], tr = k[1], dik = b.classList.contains('touch') && h > w, ust = w > h && k[0] >= 40;
   if (w > h) { if (window.orientation === 90) k[1] *= .45; if (window.orientation === -90) k[3] *= .45; }   // çentik olmayan tarafta boşluk daha az
   const u = dik ? clamp(w / 412, .74, 1.45) : clamp((h - (ust ? k[0] * .5 : 0)) / 370, .74, 1.3); b.style.setProperty('--u', u + 'px');
   if (b.classList.contains('dikey') !== dik && G) G.cam = null;
@@ -133,7 +133,15 @@ function yerlesim() {
 }
 // sayfanın dışında kalan kenarlar da sahnenin gök rengini alsın
 function zemin() { const c = ['duk', 'har', 'sec'].includes(ekran) || !G ? '#1d4fa8' : GOK[G.sc] || '#cfe6f5'; document.body.style.background = c; document.querySelector('meta[name=theme-color]').content = c; }
-addEventListener('orientationchange', () => { setTimeout(yerlesim, 120); setTimeout(yerlesim, 500); });
+// iPhone, iki elle oynarken bunu yakınlaştırma sanıyor ve maximum-scale'i dinlemiyor: hareketi burada kes
+for (const n of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(n, e => e.preventDefault(), {passive: false});
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive: false});
+document.addEventListener('dblclick', e => e.preventDefault());
+// yine de büyümüş kaldıysa (telefon çevrilince olabiliyor) sayfayı eski boyuna döndür
+let duzT = 0; const gorunum = document.querySelector('meta[name=viewport]'), gorunumYazi = gorunum.content;
+function duzelt() { clearTimeout(duzT); duzT = setTimeout(() => { if (!window.visualViewport || visualViewport.scale < 1.02) return; gorunum.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'; scrollTo(0, 0); setTimeout(() => { gorunum.content = gorunumYazi; yerlesim(); }, 80); }, 250); }
+window.visualViewport?.addEventListener('resize', duzelt);
+addEventListener('orientationchange', () => { duzelt(); setTimeout(yerlesim, 120); setTimeout(yerlesim, 500); });
 addEventListener('resize', yerlesim);
 const tamVar = () => document.fullscreenEnabled && document.documentElement.requestFullscreen;
 function tamEkran() { if (!tamVar() || document.fullscreenElement) return; document.documentElement.requestFullscreen({navigationUI: 'hide'}).catch(() => {}); }
