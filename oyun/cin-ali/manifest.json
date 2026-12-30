@@ -1,0 +1,16 @@
+{
+  "name": "Cin Ali Dövüşü",
+  "short_name": "Cin Ali",
+  "description": "Çöp adam dövüş oyunu. Yapımcı: 1Cob Studio",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#cfe6f5",
+  "theme_color": "#cfe6f5",
+  "icons": [
+    {"src": "simge-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "simge-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
