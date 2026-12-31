@@ -63,6 +63,9 @@ function fire(f, id) {
   if (id === 'ok') { shot({vx: d * 20, vy: 0, dmg: 14 * m, kb: 7, stun: 22}); ses('fis'); }
   if (id === 'aduket') { shot({vx: d * 9.5, dmg: 15 * m, r: 17 + L * 3, kb: 10, up: L > 1 ? 6 : 0, stun: 24, soz: 'ADUKET!'}); ses('aduket'); if (f.pl) fx('soz', f.x, f.y - 190, {s: 'ADUKET!', r: 30, d: 40, c: '#1d63c4'}); }
   if (id === 'kilic') { shot({vx: d * 15, dmg: 9 * m, r: 24, y: f.y - 112, kb: 4, stun: 18, multi: 1, hitCd: 0}); ses('fis'); }
+  if (id === 'supurge') { shot({vx: d * 16, dmg: 10 * m, r: 30, y: f.y - 108, kb: 6, stun: 20, multi: 1, hitCd: 0, soz: 'SÜPÜR!', yan: f.ofke ? 1 : 0}); ses('fis'); ses('ruzgar'); }
+  if (id === 'ruzgar') { shot({vx: d * 11, dmg: 7 * m, r: 38, y: GY - 62, kb: 19, stun: 26, life: 95}); fx('halka', f.x + d * 50, f.y - 70, {c: '#8fc4e8', r: 90, d: 18}); ses('ruzgar'); }
+  if (id === 'tukuruk') { for (let i = 0; i < 1 + L; i++) shot({x: f.x + d * (34 - i * 40), y: f.y - 126 - i * 3, vx: d * (12.5 - i * .4), vy: 0, dmg: 4 * m, r: 11 - i * 2, kb: 1, stun: 12}); ses('tukuruk'); }
   if (id === 'hortum') { shot({x: f.x + d * 60, y: GY, vx: d * 4.6, dmg: 20 * m, life: 190}); ses('ruzgar'); }
   if (id === 'isin') { fx('duman', f.x, f.y, {c: '#7fd4ea', d: 24, r: 34}); let nx = o.x - o.face * 72; if (nx < 40 || nx > W - 40) nx = o.x + o.face * 72; f.x = clamp(nx, 36, W - 36); f.y = Math.min(GY, o.y); f.vy = f.vx = 0; f.face = Math.sign(o.x - f.x) || 1; f.inv = 10 + L * 5; fx('duman', f.x, f.y, {c: '#7fd4ea', d: 24, r: 34}); ses('isin'); }
   if (id === 'gorunmez') { f.invis = 180 + L * 70; o.ai.seen = f.x; fx('duman', f.x, f.y, {c: '#c9cede', d: 26, r: 40}); ses('isin'); }
@@ -98,11 +101,14 @@ function stepShot(s) {
   }
   if (s.t === 'obj' && s.wait > 0) { s.wait -= k; s.y += (s.ty - s.y) * .14 * k; s.a += .06 * k; if (s.wait <= 0) { const dx = o.x - s.x, dy = o.y - 80 - s.y, q = Math.hypot(dx, dy) || 1; s.vx = dx / q * 16; s.vy = dy / q * 16; ses('fis'); } return; }
   s.x += s.vx * k; s.y += s.vy * k; s.a += .35 * k * (Math.sign(s.vx) || 1);
-  if (s.t === 'kilic') { s.vx -= Math.sign(s.vx0 ??= s.vx) * .42 * k; s.hitCd -= k; if (Math.sign(s.vx) !== Math.sign(s.vx0)) { if (!s.ret) { s.ret = 1; s.hitCd = 0; } s.y += (f.y - 105 - s.y) * .06; if (Math.abs(s.x - f.x) < 30) s.life = 0; } }
+  if (s.t === 'ruzgar') { if (rnd() < .5) fx('parca', s.x + rnd(-30, 30), GY - rnd(8, 110), {c: ['#a98953', '#fff', '#8fc4e8'][rnd(3) | 0], vx: s.vx * .5, vy: rnd(-2, 1), r: 5, d: 20}); for (const z of G.shots) if (z.own !== f && z.life > 0 && z.t !== 'nukleer' && !z.got && z.t !== 'ruzgar' && Math.abs(z.x - s.x) < 55 && z.y > GY - 180) { z.life = 0; parca(z.x, z.y, '#8fc4e8', 7); ses('gard'); } }
+  if (s.t === 'supurge' && s.yan && frame % 3 === 0) fx('parca', s.x + rnd(-20, 20), s.y + rnd(-20, 20), {c: ['#ff8a1f', '#e0301e', '#ffc91f'][rnd(3) | 0], vy: -1.5, r: 7, d: 20});
+  if (s.t === 'kilic' || s.t === 'supurge') { s.vx -= Math.sign(s.vx0 ??= s.vx) * .42 * k; s.hitCd -= k; if (Math.sign(s.vx) !== Math.sign(s.vx0)) { if (!s.ret) { s.ret = 1; s.hitCd = 0; } s.y += (f.y - 105 - s.y) * .06; if (Math.abs(s.x - f.x) < 30) s.life = 0; } }
   if (s.x < -80 || s.x > W + 80 || s.y > GY + 10) { if (s.t === 'obj') parca(s.x, s.y, '#c98a45', 7); s.life = 0; return; }
-  for (const z of G.shots) if (z.own !== f && z.life > 0 && z.r && !['hortum', 'nukleer'].includes(z.t) && !(z.wait > 0) && Math.hypot(z.x - s.x, z.y - s.y) < z.r + s.r + 6) { fx('yildiz', (s.x + z.x) / 2, s.y, {r: 34, c: '#fff'}); ses('gard'); const a = s.dmg, b = z.dmg; if (a <= b * 1.3) s.life = 0; if (b <= a * 1.3) z.life = 0; if (s.life <= 0) return; }
+  for (const z of G.shots) if (z.own !== f && z.life > 0 && s.t !== 'ruzgar' && z.t !== 'ruzgar' && z.r && !['hortum', 'nukleer'].includes(z.t) && !(z.wait > 0) && Math.hypot(z.x - s.x, z.y - s.y) < z.r + s.r + 6) { fx('yildiz', (s.x + z.x) / 2, s.y, {r: 34, c: '#fff'}); ses('gard'); const a = s.dmg, b = z.dmg; if (a <= b * 1.3) s.life = 0; if (b <= a * 1.3) z.life = 0; if (s.life <= 0) return; }
   if (!(s.hitCd > 0) && Math.abs(s.x - o.x) < 24 + s.r && s.y + s.r * .45 > o.y - tall(o) && s.y - s.r * .45 < o.y) {
     const r = hurt(f, o, {...s, x: s.x - s.vx * 2, y: s.y, snd: s.dmg > 9 ? 'agir' : 'yum'});
+    if (r === true && s.t === 'tukuruk' && !o.dead) { o.slow = Math.max(o.slow, 75); fx('soz', o.x, o.y - 178, {s: 'IYYY!', r: 26, d: 36, c: '#5f9e3a'}); parca(o.x, o.y - 120, '#a8dc7a', 9); }
     if (r) { if (s.multi) s.hitCd = 24; else { s.life = 0; if (s.t === 'obj') parca(s.x, s.y, '#c98a45', 9); } }
   }
 }
@@ -206,7 +212,7 @@ function komboAdim(f, k, d, to, go) {
 }
 function usta(f, k, d, to, go) {      // ustaların kararları: true dönerse iş bitti
   const o = other(f), a = f.ai, e = f.ek; a.sek -= k;
-  if (e.of && !f.ofke && f.hp < f.max * .45 && bosta(f)) { f.ofke = 1; f.en = 100; f.hiz = 210; f.reg0 ??= f.reg; f.inv = 45; a.kom = null; a.t = 24; fx('halka', f.x, f.y - 80, {c: f.c, r: 260, d: 34}); fx('soz', clamp(f.x + f.face * 50, 230, W - 230), f.y - 172, {s: e.of, r: 34, d: 80, c: f.c}); G.shake = 14; ses('hiz'); ses('bum'); }
+  if (e.of && !f.ofke && f.hp < f.max * (e.esik || .45) && bosta(f)) { f.ofke = 1; f.en = 100; f.hiz = 210; f.reg0 ??= f.reg; f.inv = 45; a.kom = null; a.t = 24; fx('halka', f.x, f.y - 80, {c: f.c, r: 260, d: 34}); fx('soz', clamp(f.x + f.face * 50, 230, W - 230), f.y - 172, {s: e.of, r: 34, d: 80, c: f.c}); G.shake = 14; ses('hiz'); ses('bum'); }
   f.reg0 ??= f.reg; f.reg = f.reg0 * (f.ofke ? 1.3 : 1);
   if (a.sek <= 0 && bosta(f) && !(o.invis > 0)) {
     const m = G.shots.find(q => q.own !== f && q.t !== 'nukleer' && !q.got && !(q.wait > 0) && Math.sign(q.vx) === Math.sign(f.x - q.x) && Math.abs(q.x - f.x) < 50 + Math.abs(q.vx) * 6), nk = G.shots.find(q => q.t === 'nukleer' && q.own !== f && q.y > 40 && Math.abs(q.x - f.x) < q.R + 10);

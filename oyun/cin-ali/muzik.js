@@ -54,7 +54,7 @@ const SARKI = {
     [5, 0, '9 - 12 - 17 - 16 - 14 - 12 - 9 - - -'], [7, 0, '11 - - - 14 - - - 12 - 11 - 7 - - -']]}
 };
 SARKI.sokak.davul = 'k.h.s.k.k.h.s.h.'; SARKI.final.davul = 'k.h.s.k.k.hks.h.'; SARKI.sokak.bas = SARKI.final.bas = '1.1.2.1.1.2.1.2.';
-const YERSARKI = {okul: 'sokak', mahalle: 'mahalle', dag: 'dag', sahil: 'sahil', gece: 'gece', volkan: 'final', kampus: 'dag', makam: 'patron'};
+const YERSARKI = {okul: 'sokak', mahalle: 'mahalle', dag: 'dag', sahil: 'sahil', gece: 'gece', volkan: 'final', kampus: 'dag', makam: 'patron', koridor: 'final'};
 const EZGI = {}; for (const k in SARKI) EZGI[k] = SARKI[k].olcu.flatMap(o => n16(o[2]));
 let mz = 0, mzT = 0, mzS = '', mzG = null, kare = null;
 function nota(f, d, v, w, tip) {      // tip: 'darbe' ince kare dalga, yoksa düz dalga adı

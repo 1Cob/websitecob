@@ -97,7 +97,7 @@ function uzakAdim() {
   for (const e of G.fx) { e.t++; e.x += e.vx; e.y += e.vy; if (e.g) e.vy += e.g; } G.fx = G.fx.filter(e => e.t < e.d); G.shake *= .86; if (G.white > 0) G.white--;
   if (ag.bekle) return;
   for (const f of G.f) { if (f.tx !== undefined) { f.tx = clamp(f.tx + f.vx, 36, W - 36); f.ty = Math.min(GY, f.ty + f.vy); if (f.vy) f.vy += .72; f.x += (f.tx - f.x) * .4; f.y += (f.ty - f.y) * .45; if (GY - f.y < 1) f.y = GY; } f.lag += (f.hp - f.lag) * .06; if (f.flash > 0) f.flash--; izBirak(f); animate(f, agir(f), f.pose || 'idle', f.sp || .3); }
-  for (const s of G.shots) { s.tx += s.vx; s.ty += s.vy; s.x += (s.tx - s.x) * .5; s.y += (s.ty - s.y) * .5; if (s.t === 'kilic' || s.t === 'obj') s.a += .35 * (Math.sign(s.vx) || 0); }
+  for (const s of G.shots) { s.tx += s.vx; s.ty += s.vy; s.x += (s.tx - s.x) * .5; s.y += (s.ty - s.y) * .5; if (s.t === 'kilic' || s.t === 'supurge' || s.t === 'obj') s.a += .35 * (Math.sign(s.vx) || 0); }
 }
 // oyun kendi adresinde açıldıysa cihazlar arası oda yok: o bölümü gösterme
 if (!window.claude) { $('iNet').closest('.kart').hidden = true; document.body.classList.add('tek'); }
