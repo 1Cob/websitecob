@@ -193,6 +193,15 @@ dt{font-weight:800}dd{margin:0}
 #say dl dd{text-align:right;font-variant-numeric:tabular-nums}
 #say .top{font-size:22px;font-weight:800}
 @media (max-width:520px){.oyn .ust{flex-wrap:wrap}.oyn .ust b{order:-1;flex:1 0 100%}}
+/* final yazısı */
+#son{z-index:8;display:flex;align-items:flex-end;justify-content:center;padding:calc(var(--st) + 12px) max(14px,var(--sr)) max(16px,calc(var(--sb) + 8px)) max(14px,var(--sl));background:#d3ecfa}
+#son[hidden]{display:none}#oCiz{position:fixed;inset:0;width:100%;height:100%}
+#son .tag{position:relative;max-width:520px;margin-top:auto}
+#son h2{font-size:clamp(30px,8vw,46px);line-height:1.1;margin:0 0 8px;color:var(--red)}
+#son p{margin:0 0 8px;font-size:clamp(15px,4vw,19px);line-height:1.4}#son .on{font-weight:800}#son .not{font-size:14px;margin-top:12px}#son .row{margin-top:12px}
+@media (min-aspect-ratio:105/100){#son{justify-content:flex-end;align-items:center;padding-right:max(4vw,var(--sr))}#son .tag{width:50%;margin:auto 0}}
+.kisa #son h2{font-size:28px;margin-bottom:4px}.kisa #son p{font-size:14.5px;margin-bottom:5px;line-height:1.32}.kisa #son .not{font-size:13px;margin-top:6px}.kisa #son .row{margin-top:8px}
+@media (prefers-reduced-motion:no-preference){#son:not([hidden]) .tag>*{animation:gel .5s both}#son .tag>:nth-child(2){animation-delay:.5s}#son .tag>:nth-child(3){animation-delay:1.3s}#son .tag>:nth-child(4){animation-delay:2.3s}#son .tag>:nth-child(5){animation-delay:3.4s}#son .tag>:nth-child(6){animation-delay:4.6s}#son .tag>:nth-child(7){animation-delay:.2s}@keyframes gel{from{opacity:0;transform:translateY(10px)}}}
 </style>
 </head>
 <body class="idle">
@@ -226,7 +235,7 @@ dt{font-weight:800}dd{margin:0}
   <p class="yap">Yapımcı: 1Cob Studio</p>
  </div></section>
 
- <section class="scr page" id="har" hidden><header><h2>Rakipler</h2><span class="puan"></span><div class="row"><button class="big" data-go="duk">Güç dükkânı</button><button class="big" data-go="menu">Ana ekran</button></div></header><main><div class="foes" id="foes"></div></main></section>
+ <section class="scr page" id="har" hidden><header><h2>Rakipler</h2><span class="puan"></span><div class="row"><button class="big" data-go="duk">Güç dükkânı</button><button class="big" data-go="menu">Ana ekran</button></div></header><main><div class="foes" id="foes"></div><div class="row" style="justify-content:center;margin-top:22px"><button class="big go" id="hSon" hidden>Final yazısını oku</button></div></main></section>
 
  <section class="scr page" id="duk" hidden><header><h2>Güç dükkânı</h2><span class="puan"></span><div class="row"><button class="big go" id="dSira">Sıradaki dövüş</button><button class="big" data-go="har">Rakipler</button></div></header><div class="duz"><div><div id="dSlot"></div><div class="dy"><p id="dMsj" aria-live="polite"></p><button class="big" id="dCik" hidden></button></div></div></div><main><p class="sub">Özel güçler</p><div class="pows" id="pows"></div><p class="sub">Antrenman</p><div class="pows" id="stats"></div></main></section>
 
@@ -264,6 +273,13 @@ dt{font-weight:800}dd{margin:0}
 
  <section class="scr mid" id="sil" hidden><div class="tag"><h2>Sıfırdan başlansın mı?</h2><p style="margin:10px 0 0" id="silMsj"></p><div class="row"><button class="big" id="silHayir">Vazgeç</button><button class="big go" id="silEvet">Sil ve baştan başla</button></div></div></section>
 
+ <section class="scr" id="son" hidden><canvas id="oCiz" aria-hidden="true"></canvas><div class="tag"><h2>Sen Ali, sen!</h2>
+  <p>Yirmi bir Ali geldi, yirmi bir Ali gitti.</p>
+  <p>Bıçak uçtu, ok uçtu, süpürge bile uçtu. Sen düştün, yine kalktın.</p>
+  <p class="on">Aradığın güç dükkânda değilmiş Ali. Baştan beri senin içindeymiş.</p>
+  <p>İste Ali, iste. Çalış Ali, çalış. Sen istersen her şeyi başarırsın.</p>
+  <p class="not">Hademe Ali’nin notu: Koridora basma, yeni sildim.</p>
+  <div class="row"><button class="big go" id="oDevam">Puanlarımı gör</button></div></div></section>
  <section class="scr mid" id="say" hidden><div class="tag"><h2 id="sBas"></h2><p class="yazi" id="sYazi"></p><dl id="sDl"></dl><div class="row"><button class="big go" id="sDuk">Güç dükkânı</button><button class="big" id="sNext"></button></div></div></section>
 </div>
 <script src="veri.js"></script>

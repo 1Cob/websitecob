@@ -89,7 +89,7 @@ function paketAl(h) {
   if (Array.isArray(h.d)) G.f[1].eq.forEach((p, i) => G.f[1].cds[p] = num(h.d[i]));
   const eski = new Map(G.shots.map(s => [s.no, s])); G.shots = (h.s || []).slice(0, 16).filter(Array.isArray).map(a => { const s = eski.get(a[0]) || {no: a[0], x: num(a[2]), y: num(a[3])}; return Object.assign(s, {t: a[1], tx: num(a[2]), ty: num(a[3]), vx: num(a[4]), vy: num(a[5]), a: num(a[6]), k: say(a[7], 0, 4), wait: num(a[8]), r: clamp(num(a[9]), 1, 60), R: clamp(num(a[10]), 0, 400)}); });
   G.props = (h.p || []).slice(0, 8).map(p => Array.isArray(p) ? {x: num(p[0]), y: num(p[1]), k: say(p[2], 0, 4), z: 0} : {z: 1});
-  for (const e of h.v || []) { if (!Array.isArray(e) || !(num(e[0]) > ag.sonEv)) continue; ag.sonEv = e[0]; if (e[1] === 's' && Object.hasOwn(SES, e[2])) ses(e[2]); if (e[1] === 'p') parca(num(e[2]), num(e[3]), RENK(e[4]), clamp(num(e[5]), 0, 24), clamp(num(e[6]), 0, 12)); if (e[1] === 'f' && FXT.includes(e[2])) { const o = e[5] || {}; fx0(e[2], num(e[3]), num(e[4]), {c: RENK(o.c), r: clamp(num(o.r) || 20, 1, 800), d: clamp(num(o.d) || 20, 1, 120), s: String(o.s ?? '').slice(0, 14)}); } }
+  for (const e of h.v || []) { if (!Array.isArray(e) || !(num(e[0]) > ag.sonEv)) continue; ag.sonEv = e[0]; if (e[1] === 's' && Object.hasOwn(SES, e[2])) ses(e[2]); if (e[1] === 'p') parca(num(e[2]), num(e[3]), RENK(e[4]), clamp(num(e[5]), 0, 24), clamp(num(e[6]), 0, 12)); if (e[1] === 'f' && FXT.includes(e[2])) { const o = e[5] || {}; fx0(e[2], num(e[3]), num(e[4]), {c: RENK(o.c), r: clamp(num(o.r) || 20, 1, 800), d: clamp(num(o.d) || 20, 1, 120), s: String(o.s ?? '').slice(0, 26)}); } }
 }
 // katılan cihaz: hesap yapmaz, gelen konumlara yumuşakça yaklaşır
 function uzakAdim() {

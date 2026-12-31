@@ -39,15 +39,31 @@ function finish(won) {
   const n = G.foe, ilk = n >= S.open, d = Math.round(G.pts), b = won ? Math.round((200 + 60 * n) * (ilk ? 1 : .5)) : 0, p = G.perfect * 75, k = G.best * 10, t = d + b + p + k; S.pts += t; if (won && ilk) S.open = n + 1; save();
   $('sBas').textContent = won ? (n === FOES.length - 1 && ilk ? 'Bütün Ali’leri yendin!' : (FOES[n].kisa || FOES[n].ad) + ' yenildi') : 'Bu sefer olmadı'; $('sYazi').textContent = won ? (n === FOES.length - 1 ? 'Aferin Ali, aferin. Diploman hazır, koridor tertemiz.' : n === 9 && ilk ? 'Aferin Ali. Ama bitmedi, ustalar geliyor.' : n === 19 && ilk ? 'Aferin Ali. Ama koridordan bir süpürge sesi geliyor.' : n === 15 && ilk ? 'Aferin Ali. Şimdi sıra okul yönetiminde.' : 'Aferin Ali, aferin.') : 'Kalk Ali, kalk. Güçlen, tekrar dene.';
   $('sDl').innerHTML = [['Vuruş puanı', d], won && [ilk ? 'Galibiyet' : 'Tekrar galibiyeti', b], k && ['En uzun kombo: ' + G.best, k], p && ['Hasarsız raund', p]].filter(Boolean).map(r => `<dt>${r[0]}</dt><dd>+${r[1]}</dd>`).join('') + `<dt class="top">Toplam puanın</dt><dd class="top">${S.pts}</dd>`;
-  $('sNext').textContent = won && S.open < FOES.length ? 'Sıradaki rakip' : 'Tekrar dövüş'; $('sNext').hidden = false; $('sNext').onclick = () => dovus(won ? sira() : n); $('sDuk').textContent = 'Güç dükkânı'; $('sDuk').onclick = () => { demo(); goster('duk'); }; goster('say');
+  $('sNext').textContent = won && S.open < FOES.length ? 'Sıradaki rakip' : 'Tekrar dövüş'; $('sNext').hidden = false; $('sNext').onclick = () => dovus(won ? sira() : n); $('sDuk').textContent = 'Güç dükkânı'; $('sDuk').onclick = () => { demo(); goster('duk'); }; if (won && n === FOES.length - 1) sonYazi('say'); else goster('say');
 }
 const ic = p => `<svg class="ic" viewBox="0 0 24 24"><path d="${p.ic}"/></svg>`;
 function puan() { document.querySelectorAll('.puan').forEach(e => e.textContent = S.pts + ' puan'); }
 function harita() {
   puan(); $('foes').innerHTML = FOES.map((f, i) => (LIG[i] ? `<h3 class="lig">${LIG[i]}</h3>` : '') + `<button class="foe ${i === S.open ? 'sira' : ''}" data-n="${i}" ${i > S.open ? 'disabled' : ''}><canvas width="336" height="320"></canvas><b>${f.ad}</b><small>${i > S.open ? 'Önce bir öncekini yen' : f.ac}</small></button>`).join('');
   $('foes').querySelectorAll('canvas').forEach((c, i) => { const g = c.getContext('2d'), F = FOES[i], f = fighter(1, F); f.x = 0; f.y = GY; f.cur = cp(POSE[['idle', 'thW', 'bow', 'fly', 'guard', 'thW', 'raise', 'raise', 'charge', 'raise'][i] || F.ps]); g.setTransform(1.62, 0, 0, 1.62, 168, 290 - GY * 1.62); sceneArka(g, F.sc); drawF(g, f, 20); });
+  $('hSon').hidden = S.open < FOES.length; $('hSon').onclick = () => sonYazi('har');
   if (S.open > 2) $('foes').querySelectorAll('.foe')[sira()].scrollIntoView({block: 'center'});
 }
+// final: önde yazı, arkada Cin Ali ve onu alkışlayan bütün rakipler
+let sonDon = 'say', sonF = null;
+function sonYazi(don) { sonDon = don; sonF = null; goster('son'); if (don === 'say') ses('al'); $('oDevam').textContent = don === 'say' ? 'Puanlarımı gör' : 'Rakiplere dön'; sonCiz(); }
+function sonCiz() {
+  if (ekran !== 'son') { sonF = null; return; } requestAnimationFrame(sonCiz);
+  const c = $('oCiz'), q = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * q) || c.height !== Math.round(h * q)) { c.width = Math.round(w * q); c.height = Math.round(h * q); }
+  const g = c.getContext('2d'), t = CALM ? 20 : performance.now() / 16.7, dik = w < h * 1.05, s = dik ? Math.min(w / 330, h * (h < 800 ? .37 : .43) / 228) : h / 320, X = dik ? w / 2 : w * .25, Y = dik ? h * (h < 800 ? .395 : .43) : h * .86, sc = scene('dag');
+  sonF ??= {ali: Object.assign(fighter(0, {ad: '', c: '#e0301e', hat: 'kirmizi', hp: 1}), {st: 'win', cur: cp(POSE.win)}), o: [...FOES].reverse().map((F, i) => Object.assign(fighter(1, F), {st: 'win', cur: cp(POSE[i % 2 ? 'raise' : 'win'])})), k: Array.from({length: 46}, (_, i) => ({x: Math.random(), y: Math.random(), v: .0012 + Math.random() * .0016, c: ['#e0301e', '#1d4fa8', '#ffc91f', '#2c8a3e', '#fff'][i % 5], a: Math.random() * 6}))};
+  g.setTransform(q * s, 0, 0, q * s, q * (X - 500 * s), q * (Y - GY * s)); g.drawImage(sc.far, BX, BY); g.drawImage(sc.near, 0, BH - 180, BW, 170, BX, BY + BH - 12, BW, 900);
+  g.save(); g.translate(500, GY - 120); g.rotate(t * .002); for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); g.fillStyle = '#ffe27a66'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-34, -900); g.lineTo(34, -900); g.fill(); } g.restore(); g.drawImage(sc.near, BX, BY);
+  sonF.o.forEach((f, i) => { const y = i % 2 ? 1 : -1, n = i >> 1, ar = n % 2; g.save(); g.translate(500 + y * (94 + n * 27), GY - (ar ? 4 : 26)); g.scale(.56, .56); f.x = 0; f.y = 0; f.face = -y; f.hop = CALM ? 0 : Math.max(0, Math.sin(t * .11 + i * 1.7)) * 26; drawF(g, f, t); g.restore(); });
+  const a = sonF.ali; a.x = 500; a.y = GY + 6; a.face = 1; a.hop = CALM ? 0 : Math.max(0, Math.sin(t * .07)) * 7; g.fillStyle = '#17171c40'; g.beginPath(); g.ellipse(500, GY + 9, 42, 7, 0, 0, TAU); g.fill(); drawF(g, a, t);
+  g.setTransform(q, 0, 0, q, 0, 0); for (const k of sonF.k) { if (!CALM) { k.y += k.v; if (k.y > 1.05) k.y = -.05; } g.save(); g.translate((k.x + Math.sin(t * .02 + k.a) * .02) * w, k.y * h); g.rotate(t * .04 + k.a); g.fillStyle = k.c; g.strokeStyle = INK; g.lineWidth = 1.5; g.fillRect(-5, -8, 10, 16); g.strokeRect(-5, -8, 10, 16); g.restore(); }
+}
+$('oDevam').onclick = () => goster(sonDon);
 const LIG = {0: 'Mahalle', 10: 'Ustalar', 16: 'Okul yönetimi', 20: 'Son patron'};
 const bedel = id => { const l = S.lv[id] || 0; return Math.round(POW[id].fiyat * [1, .6, 1][l] / 10) * 10; };
 const nokta = (l, n) => `<span class="lv" aria-label="Seviye ${l}/${n}">${Array.from({length: n}, (_, i) => `<u class="${i < l ? 'on' : ''}"></u>`).join('')}</span>`;
@@ -102,7 +118,7 @@ function yon() {
 let pd = {}; function temizle() { for (const c in held) held[c] = 0; pd = {}; gardBas = 0; ok_(); yon(); }
 const ok_ = () => { document.querySelectorAll('#jt path').forEach(a => a.classList.toggle('on', !!pd[a.dataset.d])); if (!pd.l && !pd.r && !pd.u && !pd.d) $('jk').style.transform = ''; };
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'Escape') { if (ekran === 'dur') devam(); else if (ekran === 'yar') $('yTamam').click(); else if (ekran === 'sil') goster('menu'); else mola(); return; } if (!me()) return; const c = e.code;
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'Escape') { if (ekran === 'dur') devam(); else if (ekran === 'yar') $('yTamam').click(); else if (ekran === 'sil') goster('menu'); else if (ekran === 'son') goster(sonDon); else mola(); return; } if (!me()) return; const c = e.code;
   if (G.vs === 'yerel' ? DIR1[c] || DIR2[c] : DIRK[c]) { e.preventDefault(); if (!e.repeat) { held[c] = 1; yon(); } return; } if (e.repeat) return;
   if (G.vs === 'yerel') {
     const a = {KeyF: 'p', KeyG: 'k'}[c], b = {KeyK: 'p', KeyL: 'k'}[c], m = /^Digit([1-6])$/.exec(c), q = /^Numpad([1-6])$/.exec(c), i = q ? q[1] - 1 : ['KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight'].indexOf(c);
@@ -134,7 +150,7 @@ function yerlesim() {
   const d = document.documentElement.style; ['--st', '--sr', '--sb', '--sl'].forEach((n, i) => d.setProperty(n, k[i] + 'px')); d.setProperty('--slt', tl + 'px'); d.setProperty('--srt', tr + 'px');
 }
 // sayfanın dışında kalan kenarlar da sahnenin gök rengini alsın
-function zemin() { const c = ['duk', 'har', 'sec'].includes(ekran) || !G ? '#1d4fa8' : GOK[G.sc] || '#cfe6f5'; document.body.style.background = c; document.querySelector('meta[name=theme-color]').content = c; }
+function zemin() { const c = ['duk', 'har', 'sec'].includes(ekran) || !G ? '#1d4fa8' : ekran === 'son' ? GOK.dag : GOK[G.sc] || '#cfe6f5'; document.body.style.background = c; document.querySelector('meta[name=theme-color]').content = c; }
 // iPhone, iki elle oynarken bunu yakınlaştırma sanıyor ve maximum-scale'i dinlemiyor: hareketi burada kes
 for (const n of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(n, e => e.preventDefault(), {passive: false});
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive: false});

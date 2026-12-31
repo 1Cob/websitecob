@@ -37,6 +37,34 @@ const STAT = {
 };
 const LVX = [0, 1, 1.35, 1.7];          // güç seviyesi hasar çarpanı
 
+// Herkesin mesleğine uygun sözleri (başlığına göre). Güç adı: o gücü kullanırken. vur: yumruk tekme tutunca.
+// kazan: raundu alınca, yen: raundu verince söyler. Birden çok söz varsa sırayla ya da rastgele seçilir.
+const LAF = {
+  kirmizi:{vur:['AL SANA!','HOP HOP!'], kazan:['Baba bana bak. Kazandım.','Ali yendi. Yaşa Ali.'], yen:['Topum da kaçtı zaten.','Dur, bağcığım çözüldü.']},
+  kep:{vur:['USTAM ÖĞRETTİ!','OLDU MU USTA?'], kazan:['Usta, gördün mü beni?','Artık kalfa oldum.'], yen:['Ustama söyleyeceğim.','Daha ilk günümdü.']},
+  bandana:{bicak:['TAZE BİLENDİ!','İNCE DİLİM!','KUŞBAŞI OLSUN MU?'], vur:['PİRZOLA ÇIKAR!'], kazan:['Bir kilo Ali tarttım.','Sıradaki müşteri gelsin.'], yen:['Bıçak körelmiş.','Dükkânı erken kapatıyorum.']},
+  tuy:{ok:['TAM ON İKİDEN!','YAYDAN ÇIKTI!'], kac:['MENZİLE ÇIKTIM!'], vur:['YAYI BIRAKTIM!'], kazan:['Attığımı vururum.','Hedef düştü.'], yen:['Rüzgâr hesaba katılmadı.','Ok bitti, moral bitti.']},
+  bant:{aduket:['ENERJİ TOPLADIM!'], vur:['HAAY YAA!','KİYAAA!'], kazan:['Önce selam, sonra tekme.','Kuşağım boşuna siyah değil.'], yen:['Kuşağı geri verdim.','Hocam bunu öğretmedi.']},
+  kukuleta:{gorunmez:['YOKUM BEN!','GÖREMEZSİN!'], isin:['BÖÖÖ!'], bicak:['KİM ATTI?'], vur:['HUUU!'], kazan:['Korkudan mı bayıldın?','Kapıyı açmadan çıkarım.'], yen:['Zaten ölmüştüm.','Çarşafım kirlendi.']},
+  topuz:{kilic:['KINDAN ÇIKTI!','GERİ GELECEK!'], isin:['RÜZGÂR GİBİ!'], vur:['ONUR İÇİN!'], kazan:['Kılıç konuştu, Ali sustu.','Şimdi çay içebiliriz.'], yen:['Onurumu yerde unuttum.','Kılıcı ters tutmuşum.']},
+  sac:{hortum:['HAVA BOZUYOR!','ŞEMSİYEN VAR MI?'], aduket:['YILDIRIM!'], hiz:['RÜZGÂR ARKAMDA!'], vur:['GÖK GÜRLEDİ!'], kazan:['Yarın da fırtınalı.','Hava raporu: Ali yerde.'], yen:['Fırtına dindi.','Saçım bozuldu.']},
+  gozluk:{zaman:['SAAT KAÇ OLDU?','ZAMAN GÖRELİDİR!'], kinetik:['DENEY BAŞLASIN!','YER ÇEKİMİ İPTAL!'], isin:['FORMÜL TUTTU!'], vur:['İSPATLADIM!'], kazan:['Sonuç: Ben haklıyım.','Deney başarılı, Ali yatay.'], yen:['Hesapta hata yaptım.','Bunu makaleye yazmayacağım.']},
+  fitil:{patlama:['BOM DEDİM!','KULAKLARINI KAPA!'], kinetik:['KARGO GELDİ!'], ok:['FİTİLLİ OK!'], vur:['PAT PAT PAT!'], kazan:['Ben demiştim, kaç diye.','Biraz fazla koymuşum.'], yen:['Fitilim ıslandı.','Ben patladım bu sefer.']},
+  baret:{nukleer:['BARET TAKIN!','GERİ SAYIM BİTTİ!'], aduket:['REAKTÖR AÇIK!'], isin:['SIZINTI VAR!'], hortum:['BACA TEMİZLİĞİ!'], vur:['ENERJİM BOL!'], kazan:['İş güvenliği şart.','Mahallenin elektriği benden.'], yen:['Sigortalar attı.','Santrali kim kapattı?']},
+  maske:{bicak:['SESSİZ OL!','GÖLGEDEN GELDİ!'], isin:['ARKANA BAK!'], kac:['DUMAN OLDUM!'], vur:['ŞŞŞT!'], kazan:['Beni görmedin, tamam mı?','Sessizce kazandım.'], yen:['Maskem kaydı, göremedim.','Bu kadar ses çıkmazdı.']},
+  avci:{ok:['KIPIRDAMA!','AV MEVSİMİ AÇILDI!'], bicak:['TUZAĞA DÜŞTÜ!'], kac:['PUSUYA YATTIM!'], vur:['KAÇ TAVŞAN!'], kazan:['Bu av anlatılır.','Fotoğraf çekelim mi?'], yen:['Av beni avladı.','Tavşan daha kolaydı.']},
+  silindir:{kinetik:['HOKUS POKUS!','ABRAKADABRA!'], isin:['TA-DAAA!'], gorunmez:['ŞİMDİ YOKUM!'], bicak:['GÖNÜLLÜ LAZIM!'], vur:['EL ÇABUKLUĞU!'], kazan:['Alkış yok mu?','Ali gitti, tavşan geldi.'], yen:['Şapkadan sen çıktın.','Sihrin sırrı kaçtı.']},
+  pilot:{hortum:['TÜRBÜLANS!','KEMERLERİ BAĞLA!'], ok:['BAGAJIN GELDİ!'], hiz:['KALKIŞA HAZIR!'], vur:['PİST BENİM!'], kazan:['İniş başarılı.','Bizi seçtiğin için teşekkürler.'], yen:['Zorunlu iniş yaptım.','Kuleden izin çıkmadı.']},
+  robot:{hiz:['TURBO AÇIK!'], aduket:['ŞARJ YÜZDE YÜZ!'], kinetik:['MIKNATIS AÇIK!'], bicak:['YEDEK PARÇA!'], vur:['BİP! BİP!','HEDEF BULUNDU!'], kazan:['Görev tamam. Bip.','Ali silindi. Geri dönüşüm kutusunda.'], yen:['Pil yüzde bir. Biiip.','Yeniden başlatılıyorum.']},
+  golge:{kilic:['KARANLIK KESER!'], isin:['ARKANDAYIM!','GÖLGENE BAK!'], gorunmez:['IŞIĞI KAPAT!'], kac:['SİLİNDİM!'], bicak:['KARANLIKTAN GELDİ!'], vur:['HİSSETTİN Mİ?'], kazan:['Güneş battı, Ali battı.','Karanlık kazandı.'], yen:['Biri ışığı açtı.','Öğlen oldu, kısaldım.']},
+  mudur:{bicak:['CETVELE BAK!','SIRAYA GEÇ!'], patlama:['ZİL ÇALDI!'], kinetik:['KİTABINI AÇ!'], isin:['KORİDORDA KOŞMA!'], vur:['VELİN GELSİN!','SAÇINI KES!'], kazan:['Yarın velinle gel.','Tek ayak üstünde bekle.'], yen:['Teneffüse çıkıyorum.','Bu tutanağa geçecek.']},
+  dekan:{ok:['KIRMIZI KALEM!','NOTUN DÜŞTÜ!'], zaman:['DERS BİTMEDİ!'], hortum:['SINIFTA KAL!'], isin:['YOKLAMA VAR!'], kac:['OFİS SAATİM BİTTİ!'], vur:['DEVAMSIZSIN!'], kazan:['Seneye tekrar alırsın.','Yaz okulunda görüşürüz.'], yen:['Çan eğrisi beni de vurdu.','İtiraz dilekçesi yazacağım.']},
+  rektor:{kilic:['TÖREN BAŞLADI!'], aduket:['SIFIR ALDIN!'], kinetik:['KAYNAKÇA!'], isin:['SENATO KARARI!'], hiz:['CÜPPEM UÇUYOR!'], vur:['HARCINI YATIR!','TEZİN REDDEDİLDİ!'], kazan:['Mezuniyetin ertelendi.','Kep atamazsın, sen atıldın.'], yen:['Cüppeme bastım.','Tamam, tezini kabul ettim.']},
+  bakan:{nukleer:['SINAV VAR!'], zaman:['DERS UZADI!'], patlama:['TATİL BİTTİ!'], kinetik:['KİTAPLAR GELDİ!'], ok:['GENELGE ÇIKTI!'], bicak:['CETVEL DAĞITIYORUM!'], hortum:['SİSTEM DEĞİŞTİ!'], isin:['TEFTİŞE GELDİM!'], kac:['TOPLANTIM VAR!'], vur:['ÖDEVİN NEREDE?','TELAFİ DERSİ!'], kazan:['Yaz tatili iptal.','Bir sınav daha koydum.'], yen:['Yarın okullar tatil.','Ali’ye takdir belgesi verin.']},
+  hademe:{supurge:['SÜPÜRÜRÜM!','AYAĞINI KALDIR!'], tukuruk:['TÜÜÜ!'], ruzgar:['CEREYAN YAPTI!','PENCEREYİ AÇTIM!'], hortum:['TOZ ALIYORUM!'], isin:['PASPAS YAPTIM!'], kac:['KAYGAN ZEMİN!'], patlama:['ÇÖPÜ ATTIM!'], vur:['BASMA DEDİM!','TERLİKLE GEZ!'], kazan:['Seni de süpürdüm.','Yerler tertemiz oldu, Ali hariç.'], yen:['Süpürgem kırıldı.','Emekliliğime üç gün vardı.']}
+};
+const lafSec = (hat, k, n) => { const L = LAF[hat]?.[k]; return L ? L[n === undefined ? Math.random() * L.length | 0 : n % L.length] : ''; };
+
 // Ustalar ve okul yönetimi: güçleri kombo halinde kullanır, vuruştan sıyrılır.
 // ek.kom: [en az uzaklık, en çok uzaklık, adımlar]. Adım: güç adı, y1-y3 yumruk, t tekme, c çelme, a aparkat, j zıpla, g yaklaş, s geri sıçra
 // ek.cv: sıyrılma olasılığı, ek.of: canı yarıya inince söylediği söz (öfkelenir), ek.laf: güç kullanırken söylediği
@@ -46,23 +74,23 @@ const USTA = [
   {ad:'Avcı Ali',     ac:'Yaklaştırmaz, kaçar ve ok atar.',soz:'Kaç tavşan, kaç. Avcı Ali geldi.',     hp:160, sk:0.69, dm:1.05, reg:0.22, sv:1,c:'#6b7a2a',hat:'avci',   sc:'dag',    ps:'bow', pw:['ok','bicak','kac'],
     ek:{cv:.36,kom:[[180,999,'ok','bicak'],[260,999,'bicak','ok'],[0,170,'c','kac','ok'],[0,150,'t','s','ok']]}},
   {ad:'Sihirbaz Ali', ac:'Sandalye uçurur, sonra kaybolur.',soz:'Şapkada ne var? Şapkada Ali var.',    hp:162, sk:0.7, dm:0.98, reg:0.24, sv:1,c:'#7a3fa0',hat:'silindir',sc:'gece',  ps:'raise',pw:['kinetik','isin','gorunmez','bicak'],
-    ek:{cv:.38,kom:[[180,999,'kinetik','isin','a'],[200,999,'gorunmez','isin','y3'],[200,999,'bicak','isin','t'],[0,160,'c','s','bicak']],laf:{kinetik:'HOKUS POKUS!'}}},
+    ek:{cv:.38,kom:[[180,999,'kinetik','isin','a'],[200,999,'gorunmez','isin','y3'],[200,999,'bicak','isin','t'],[0,160,'c','s','bicak']]}},
   {ad:'Pilot Ali',    ac:'Hortuma sokar, okla vurur.',     soz:'Uç uç uçak. Ali uçaktan indi.',        hp:176, sk:0.73, dm:1.14, reg:0.26, sv:1,c:'#c26a1c',hat:'pilot',  sc:'sahil',  ps:'fly', pw:['hortum','ok','hiz','cift'],
     ek:{cv:.4, kom:[[170,999,'hortum','ok'],[180,999,'hiz','g','y3','s','ok'],[90,260,'j','t','s','ok'],[0,150,'t','s','ok'],[260,999,'ok']]}},
   {ad:'Robot Ali',    ac:'Hiç durmaz, seri kombo yapar.',  soz:'Bip Ali, bip. Robotun pili dolu.',     hp:186, sk:0.73, dm:1.12, reg:0.28, sv:1,c:'#4f86a6',hat:'robot',  sc:'okul-gece',ps:'haR',pw:['hiz','aduket','bicak','kinetik'],
-    ek:{cv:.42,kom:[[190,999,'kinetik','aduket'],[150,999,'hiz','g','y3','aduket'],[220,999,'bicak','aduket'],[0,130,'y2','a','s','bicak'],[0,130,'c','s','aduket']],laf:{hiz:'TURBO!'}}},
+    ek:{cv:.42,kom:[[190,999,'kinetik','aduket'],[150,999,'hiz','g','y3','aduket'],[220,999,'bicak','aduket'],[0,130,'y2','a','s','bicak'],[0,130,'c','s','aduket']]}},
   {ad:'Gölge Ali',    ac:'Kılıcı önünde, kendisi arkanda.',soz:'Işık söndü. Gölge Ali güldü.',         hp:190, sk:0.75, dm:1.12, reg:0.3, sv:1,c:'#5a3b8a',hat:'golge',  sc:'volkan', ps:'thR', pw:['kilic','isin','kac','gorunmez','bicak'],
     ek:{cv:.46,kom:[[170,999,'kilic','isin','y3'],[170,999,'isin','t','kac','bicak'],[220,999,'gorunmez','bicak','isin','a'],[0,150,'c','kac','kilic'],[0,130,'y2','s','bicak']]}},
   {ad:'Müdür Ali',    ac:'Patron. Cetveli var, zili çalar.',soz:'Zil çaldı Ali. Müdür seni bekliyor.', hp:196, sk:0.75, dm:0.68, reg:0.3, sv:2,c:'#7a4b2a',hat:'mudur',  sc:'okul',   ps:'thW', pw:['bicak','kinetik','isin','patlama'],sarki:'patron',
-    ek:{cv:.46,of:'DİSİPLİNE GEL!',kom:[[180,999,'bicak','isin','y3'],[200,999,'kinetik','bicak'],[180,999,'isin','patlama'],[0,140,'t','s','bicak'],[0,140,'y2','a','s','kinetik']],laf:{patlama:'ZİL ÇALDI!',kinetik:'KİTABINI AÇ!'}}},
+    ek:{cv:.46,of:'DİSİPLİNE GEL!',kom:[[180,999,'bicak','isin','y3'],[200,999,'kinetik','bicak'],[180,999,'isin','patlama'],[0,140,'t','s','bicak'],[0,140,'y2','a','s','kinetik']]}},
   {ad:'Dekan Ali',    ac:'Patron. Kalemi ok gibi atar.',   soz:'Ders zor Ali. Dekan Ali daha zor.',    hp:226, sk:0.77, dm:1.2, reg:0.33, sv:2,c:'#1d63c4',hat:'dekan',  sc:'kampus', ps:'bow', pw:['ok','hortum','isin','zaman','kac'],sarki:'patron',
-    ek:{cv:.5, of:'BÜTÜNLEMEYE KALDIN!',kom:[[180,999,'hortum','ok'],[190,999,'zaman','ok','isin','y3'],[170,999,'ok','isin','a'],[0,150,'c','kac','ok'],[0,130,'t','s','ok']],laf:{zaman:'DERS BİTMEDİ!',hortum:'SINIFTA KAL!'}}},
+    ek:{cv:.5, of:'BÜTÜNLEMEYE KALDIN!',kom:[[180,999,'hortum','ok'],[190,999,'zaman','ok','isin','y3'],[170,999,'ok','isin','a'],[0,150,'c','kac','ok'],[0,130,'t','s','ok']]}},
   {ad:'Rektör Ali',   ac:'Patron. Kürsüden kılıç savurur.',soz:'Cüppe uçtu. Rektör Ali indi.',         hp:230, sk:0.78, dm:0.65, reg:0.34, sv:2,c:'#b3212e',hat:'rektor', sc:'kampus-gece',ps:'raise',pw:['kilic','kinetik','isin','aduket','hiz'],sarki:'patron',
-    ek:{cv:.54,of:'KAYDIN SİLİNDİ!',kom:[[170,999,'kilic','isin','y3'],[190,999,'kinetik','aduket'],[150,999,'hiz','g','y3','s','aduket'],[170,999,'isin','t','s','kilic'],[0,140,'y2','a','aduket'],[0,140,'c','s','kinetik']],laf:{aduket:'SIFIR ALDIN!',kinetik:'KAYNAKÇA!'}}},
+    ek:{cv:.54,of:'KAYDIN SİLİNDİ!',kom:[[170,999,'kilic','isin','y3'],[190,999,'kinetik','aduket'],[150,999,'hiz','g','y3','s','aduket'],[170,999,'isin','t','s','kilic'],[0,140,'y2','a','aduket'],[0,140,'c','s','kinetik']]}},
   {ad:'Milli Eğitim Bakanı Ali',kisa:'Bakan Ali',ac:'Patron. Her şeyi bilir.',soz:'Bütün okullar sustu. Bakan Ali konuştu.', hp:262, sk:0.8, dm:.86, reg:0.38, sv:2,c:'#c99a00',hat:'bakan', sc:'makam', ps:'win', pw:['nukleer','ok','bicak','hortum','isin','kinetik','zaman','kac','patlama','cift'],sarki:'final',
-    ek:{cv:.58,of:'MÜFREDAT DEĞİŞTİ!',kom:[[180,999,'nukleer','hortum'],[180,999,'hortum','ok'],[170,999,'bicak','isin','y3'],[190,999,'zaman','kinetik','ok'],[180,999,'isin','patlama'],[170,999,'ok','isin','t','kac','bicak'],[0,150,'c','kac','ok'],[0,140,'y2','a','s','bicak']],laf:{nukleer:'SINAV VAR!',zaman:'DERS UZADI!',patlama:'TATİL BİTTİ!',kinetik:'KİTAPLAR GELDİ!'}}},
+    ek:{cv:.58,of:'MÜFREDAT DEĞİŞTİ!',kom:[[180,999,'nukleer','hortum'],[180,999,'hortum','ok'],[170,999,'bicak','isin','y3'],[190,999,'zaman','kinetik','ok'],[180,999,'isin','patlama'],[170,999,'ok','isin','t','kac','bicak'],[0,150,'c','kac','ok'],[0,140,'y2','a','s','bicak']]}},
   {ad:'Hademe Ali',   ac:'Son patron. Sildiği yere basma.', soz:'Yerler ıslak Ali. Basma Ali, basma.', hp:290, sk:.83, dm:.99, reg:.42, sv:2,c:'#2f8a78',hat:'hademe', sc:'koridor', ps:'guard', pw:['supurge','ruzgar','tukuruk','hortum','isin','kac'],sarki:'final',
-    ek:{cv:.6, esik:.5,of:'YENİ SİLDİM ORAYI!',kom:[[180,999,'tukuruk','supurge','isin','y3'],[180,999,'ruzgar','hortum'],[180,999,'hortum','supurge'],[170,999,'tukuruk','isin','t','s','supurge'],[200,999,'supurge','ruzgar'],[0,160,'c','ruzgar','supurge'],[0,140,'y2','a','s','tukuruk'],[0,150,'t','kac','tukuruk','hortum']],laf:{supurge:'SÜPÜRÜRÜM!',tukuruk:'TÜÜÜ!',ruzgar:'CEREYAN YAPTI!',hortum:'TOZ ALIYORUM!'}}}
+    ek:{cv:.6, esik:.5,of:'YENİ SİLDİM ORAYI!',kom:[[180,999,'tukuruk','supurge','isin','y3'],[180,999,'ruzgar','hortum'],[180,999,'hortum','supurge'],[170,999,'tukuruk','isin','t','s','supurge'],[200,999,'supurge','ruzgar'],[0,160,'c','ruzgar','supurge'],[0,140,'y2','a','s','tukuruk'],[0,150,'t','kac','tukuruk','hortum']]}}
 ];
 
 // sk: zekâ 0-1, dm: hasar çarpanı

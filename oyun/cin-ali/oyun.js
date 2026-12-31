@@ -36,9 +36,10 @@ function hurt(a, d, h) {
     if (h.up || d.y < GY) { d.st = 'fall'; d.vy = -(h.up || 5); } else d.st = 'hurt';
     if (h.lift) d.st = 'lift';
     fx('yildiz', d.x - dir * 14, hy, {r: 22 + dmg * 1.6, d: 14, c: dmg > 9 ? '#ff8a1f' : '#ffc91f'}); parca(d.x, hy, a.c, 5 + dmg * .4);
-    if (dmg > 7 || h.soz) fx('soz', d.x + dir * 26, hy - 34, {s: h.soz || ['PAT!', 'ÇAT!', 'KÜT!', 'GÜM!'][rnd(4) | 0], r: 26 + dmg, d: 34, c: a.pl ? '#e0301e' : '#1d4fa8'});
+    if ((dmg > 7 || h.soz) && !(frame < (a.lafT || 0) - 60)) fx('soz', d.x + dir * 26, hy - 34, {s: h.soz || ['PAT!', 'ÇAT!', 'KÜT!', 'GÜM!'][rnd(4) | 0], r: 26 + dmg, d: 34, c: a.pl ? '#e0301e' : '#1d4fa8'});
     G.stop = Math.max(G.stop, dmg > 8 ? 7 : 4); G.shake = Math.max(G.shake, dmg * .7); ses(h.snd || 'yum');
     a.combo++; a.coT = 70; a.en = Math.min(100, a.en + 5); d.en = Math.min(100, d.en + 4);
+    if (a.combo === 2 && !h.t && Math.random() < .4) konus(a, 'vur');
     if (a.combo > 2) G.best = Math.max(G.best, a.pl ? a.combo : 0);
   }
   d.hp = Math.max(0, d.hp - dmg); if (a.pl) G.pts += dmg * 1.5;
@@ -52,13 +53,15 @@ function endRound(w) {
 
 /* ---------- güçler ---------- */
 const canUse = (f, id) => f.lv[id] && !POW[id].pasif && !(f.cds[id] > 0) && f.en >= POW[id].en;
+// konuşma: art arda söz yığılmasın diye arada bekler
+function konus(f, k) { const s = lafSec(f.hat, k); if (!s || G.demo || frame < (f.lafT || 0)) return; f.lafT = frame + 95; fx('soz', clamp(f.x + f.face * 50, 170, W - 170), f.y - 168, {s, r: 25, d: 58, c: f.c === '#17171c' ? '#e0301e' : f.c}); }
 function usePow(f, id) {
   if (!canUse(f, id) || (f.y < GY && !POW[id].air)) { if (f.pl && !f.bot && f.lv[id] && !(f.cds[id] > 0) && f.en < POW[id].en) ses('bos'); return false; }
   f.en -= POW[id].en; f.cds[id] = POW[id].cd; f.st = 'cast'; f.t = 0; f.cast = {id, done: 0}; f.vx *= .3; if (id !== 'bicak' && id !== 'isin') ses('sarj'); return true;
 }
 function fire(f, id) {
   const o = other(f), m = LVX[f.lv[id]] || 1, d = f.face, L = f.lv[id], shot = s => G.shots.push({own: f, t: id, x: f.x + d * 50, y: f.y - 118, vx: 0, vy: 0, dmg: 8, r: 10, life: 200, kb: 5, stun: 18, a: 0, ...s});
-  if (f.ek?.laf?.[id]) fx('soz', clamp(f.x + f.face * 50, 160, W - 160), f.y - 168, {s: f.ek.laf[id], r: 26, d: 50, c: f.c});
+  if (!f.pl || G.vs) konus(f, id);
   if (id === 'bicak') { for (let i = 0; i < 2 + L; i++) shot({x: f.x + d * (44 - i * 34), vx: d * 13, vy: f.y < GY ? 3.5 : 0, y: f.y - 120, dmg: 4.5 * m, kb: 2, stun: 14}); ses('fis'); }
   if (id === 'ok') { shot({vx: d * 20, vy: 0, dmg: 14 * m, kb: 7, stun: 22}); ses('fis'); }
   if (id === 'aduket') { shot({vx: d * 9.5, dmg: 15 * m, r: 17 + L * 3, kb: 10, up: L > 1 ? 6 : 0, stun: 24, soz: 'ADUKET!'}); ses('aduket'); if (f.pl) fx('soz', f.x, f.y - 190, {s: 'ADUKET!', r: 30, d: 40, c: '#1d63c4'}); }
@@ -303,6 +306,7 @@ function render() {
     const u = Math.min(w / (dik ? 520 : 700), h / 420), txt = (t, y, z, col, font = "800 {}px 'Playpen Sans','Comic Sans MS',sans-serif") => { cx.font = font.replace('{}', z * u); cx.textAlign = 'center'; cx.lineJoin = 'round'; const m = cx.measureText(t).width, q = Math.min(1, w * .92 / m); cx.save(); cx.translate(w / 2, h * y); cx.scale(q, q); cx.strokeStyle = '#fff'; cx.lineWidth = z * u * .28; cx.strokeText(t, 0, 0); cx.fillStyle = col; cx.fillText(t, 0, 0); cx.restore(); };
     if (G.ph === 'intro') { if (G.pt < 60) { txt(G.round + '. raund', .33, 62, INK); if (G.round === 1 && G.soz) txt(G.soz, .43, 22, INK, "400 {}px 'Playwrite TR','Playpen Sans',cursive"); } else txt('Dövüş!', .42, 84, '#e0301e'); }
     if (G.ph === 'end' && G.pt > 14) txt(G.sure ? (G.win ? 'Süre bitti!' : 'Berabere!') : 'Nakavt!', .4, 84, '#e0301e');
+    if (G.ph === 'end' && G.pt > 26 && G.win) { const f = G.vs ? G.win : b, s = lafSec(f.hat, f === G.win ? 'kazan' : 'yen', G.round + (G.foe || 0)); if (s) txt(f.ad + ': ' + s, .49, 25, f.c); }
     if (G.vs === 'net' && ag.bekle) txt('Bağlantı bekleniyor', .6, 30, '#e0301e');
     for (const [f, sag] of G.vs ? [[a, 0], [b, 1]] : [[a, 0]]) if (f.combo > 1 && G.ph === 'fight') { cx.textAlign = sag ? 'right' : 'left'; const xx = sag ? w - 18 * u : 18 * u; cx.font = `800 ${32 * u}px 'Playpen Sans','Comic Sans MS',sans-serif`; cx.strokeStyle = '#fff'; cx.lineWidth = 9 * u; const t = f.combo + ' vuruş'; cx.strokeText(t, xx, h * .36); cx.fillStyle = f.c; cx.fillText(t, xx, h * .36); }
   }
