@@ -1,5 +1,5 @@
 // sahnelerin üst gök rengi: ekranın oyun dışında kalan kenarları da buna boyanır
-const GOK = {okul: '#c3e4f8', mahalle: '#ffecce', dag: '#d3ecfa', sahil: '#ceeafb', gece: '#22306f', volkan: '#5f3e49', 'okul-gece': '#22306f', 'mahalle-gece': '#22306f', 'dag-gece': '#22306f', 'sahil-gece': '#22306f'};
+const GOK = {okul: '#c3e4f8', mahalle: '#ffecce', dag: '#d3ecfa', sahil: '#ceeafb', gece: '#22306f', volkan: '#5f3e49', kampus: '#c3e4f8', 'kampus-gece': '#22306f', makam: '#eadfc6', 'okul-gece': '#22306f', 'mahalle-gece': '#22306f', 'dag-gece': '#22306f', 'sahil-gece': '#22306f'};
 // Oyun verileri: güçler, rakipler, duruşlar, vuruşlar. Dengeyi değiştirmek için burası yeterli.
 const GY = 440, W = 1000;               // zemin yüksekliği, alan genişliği
 const $ = i => document.getElementById(i);
@@ -31,6 +31,32 @@ const STAT = {
 };
 const LVX = [0, 1, 1.35, 1.7];          // güç seviyesi hasar çarpanı
 
+// Ustalar ve okul yönetimi: güçleri kombo halinde kullanır, vuruştan sıyrılır.
+// ek.kom: [en az uzaklık, en çok uzaklık, adımlar]. Adım: güç adı, y1-y3 yumruk, t tekme, c çelme, a aparkat, j zıpla, g yaklaş, s geri sıçra
+// ek.cv: sıyrılma olasılığı, ek.of: canı yarıya inince söylediği söz (öfkelenir), ek.laf: güç kullanırken söylediği
+const USTA = [
+  {ad:'Ninja Ali',    ac:'Bıçak atar, arkanda belirir.',   soz:'Ali sessiz geldi. Ali arkanda.',        hp:156, sk:0.67, dm:1.0, reg:0.2, sv:1,c:'#3d4a63',hat:'maske',  sc:'mahalle-gece',ps:'thW', pw:['bicak','isin','kac'],
+    ek:{cv:.3, kom:[[190,999,'bicak','isin','y3'],[230,999,'bicak','bicak'],[0,150,'t','s','bicak'],[0,190,'y2','kac','bicak']]}},
+  {ad:'Avcı Ali',     ac:'Yaklaştırmaz, kaçar ve ok atar.',soz:'Kaç tavşan, kaç. Avcı Ali geldi.',     hp:160, sk:0.69, dm:1.05, reg:0.22, sv:1,c:'#6b7a2a',hat:'avci',   sc:'dag',    ps:'bow', pw:['ok','bicak','kac'],
+    ek:{cv:.36,kom:[[180,999,'ok','bicak'],[260,999,'bicak','ok'],[0,170,'c','kac','ok'],[0,150,'t','s','ok']]}},
+  {ad:'Sihirbaz Ali', ac:'Sandalye uçurur, sonra kaybolur.',soz:'Şapkada ne var? Şapkada Ali var.',    hp:162, sk:0.7, dm:0.98, reg:0.24, sv:1,c:'#7a3fa0',hat:'silindir',sc:'gece',  ps:'raise',pw:['kinetik','isin','gorunmez','bicak'],
+    ek:{cv:.38,kom:[[180,999,'kinetik','isin','a'],[200,999,'gorunmez','isin','y3'],[200,999,'bicak','isin','t'],[0,160,'c','s','bicak']],laf:{kinetik:'HOKUS POKUS!'}}},
+  {ad:'Pilot Ali',    ac:'Hortuma sokar, okla vurur.',     soz:'Uç uç uçak. Ali uçaktan indi.',        hp:176, sk:0.73, dm:1.14, reg:0.26, sv:1,c:'#c26a1c',hat:'pilot',  sc:'sahil',  ps:'fly', pw:['hortum','ok','hiz','cift'],
+    ek:{cv:.4, kom:[[170,999,'hortum','ok'],[180,999,'hiz','g','y3','s','ok'],[90,260,'j','t','s','ok'],[0,150,'t','s','ok'],[260,999,'ok']]}},
+  {ad:'Robot Ali',    ac:'Hiç durmaz, seri kombo yapar.',  soz:'Bip Ali, bip. Robotun pili dolu.',     hp:186, sk:0.73, dm:1.12, reg:0.28, sv:1,c:'#4f86a6',hat:'robot',  sc:'okul-gece',ps:'haR',pw:['hiz','aduket','bicak','kinetik'],
+    ek:{cv:.42,kom:[[190,999,'kinetik','aduket'],[150,999,'hiz','g','y3','aduket'],[220,999,'bicak','aduket'],[0,130,'y2','a','s','bicak'],[0,130,'c','s','aduket']],laf:{hiz:'TURBO!'}}},
+  {ad:'Gölge Ali',    ac:'Kılıcı önünde, kendisi arkanda.',soz:'Işık söndü. Gölge Ali güldü.',         hp:190, sk:0.75, dm:1.12, reg:0.3, sv:1,c:'#5a3b8a',hat:'golge',  sc:'volkan', ps:'thR', pw:['kilic','isin','kac','gorunmez','bicak'],
+    ek:{cv:.46,kom:[[170,999,'kilic','isin','y3'],[170,999,'isin','t','kac','bicak'],[220,999,'gorunmez','bicak','isin','a'],[0,150,'c','kac','kilic'],[0,130,'y2','s','bicak']]}},
+  {ad:'Müdür Ali',    ac:'Patron. Cetveli var, zili çalar.',soz:'Zil çaldı Ali. Müdür seni bekliyor.', hp:196, sk:0.75, dm:0.68, reg:0.3, sv:2,c:'#7a4b2a',hat:'mudur',  sc:'okul',   ps:'thW', pw:['bicak','kinetik','isin','patlama'],sarki:'patron',
+    ek:{cv:.46,of:'DİSİPLİNE GEL!',kom:[[180,999,'bicak','isin','y3'],[200,999,'kinetik','bicak'],[180,999,'isin','patlama'],[0,140,'t','s','bicak'],[0,140,'y2','a','s','kinetik']],laf:{patlama:'ZİL ÇALDI!',kinetik:'KİTABINI AÇ!'}}},
+  {ad:'Dekan Ali',    ac:'Patron. Kalemi ok gibi atar.',   soz:'Ders zor Ali. Dekan Ali daha zor.',    hp:226, sk:0.77, dm:1.2, reg:0.33, sv:2,c:'#1d63c4',hat:'dekan',  sc:'kampus', ps:'bow', pw:['ok','hortum','isin','zaman','kac'],sarki:'patron',
+    ek:{cv:.5, of:'BÜTÜNLEMEYE KALDIN!',kom:[[180,999,'hortum','ok'],[190,999,'zaman','ok','isin','y3'],[170,999,'ok','isin','a'],[0,150,'c','kac','ok'],[0,130,'t','s','ok']],laf:{zaman:'DERS BİTMEDİ!',hortum:'SINIFTA KAL!'}}},
+  {ad:'Rektör Ali',   ac:'Patron. Kürsüden kılıç savurur.',soz:'Cüppe uçtu. Rektör Ali indi.',         hp:230, sk:0.78, dm:0.65, reg:0.34, sv:2,c:'#b3212e',hat:'rektor', sc:'kampus-gece',ps:'raise',pw:['kilic','kinetik','isin','aduket','hiz'],sarki:'patron',
+    ek:{cv:.54,of:'KAYDIN SİLİNDİ!',kom:[[170,999,'kilic','isin','y3'],[190,999,'kinetik','aduket'],[150,999,'hiz','g','y3','s','aduket'],[170,999,'isin','t','s','kilic'],[0,140,'y2','a','aduket'],[0,140,'c','s','kinetik']],laf:{aduket:'SIFIR ALDIN!',kinetik:'KAYNAKÇA!'}}},
+  {ad:'Milli Eğitim Bakanı Ali',kisa:'Bakan Ali',ac:'En büyük patron. Her şeyi bilir.',soz:'Bütün okullar sustu. Bakan Ali konuştu.', hp:262, sk:0.8, dm:1.0, reg:0.38, sv:2,c:'#c99a00',hat:'bakan', sc:'makam', ps:'win', pw:['nukleer','ok','bicak','hortum','isin','kinetik','zaman','kac','patlama','cift'],sarki:'final',
+    ek:{cv:.58,of:'MÜFREDAT DEĞİŞTİ!',kom:[[180,999,'nukleer','hortum'],[180,999,'hortum','ok'],[170,999,'bicak','isin','y3'],[190,999,'zaman','kinetik','ok'],[180,999,'isin','patlama'],[170,999,'ok','isin','t','kac','bicak'],[0,150,'c','kac','ok'],[0,140,'y2','a','s','bicak']],laf:{nukleer:'SINAV VAR!',zaman:'DERS UZADI!',patlama:'TATİL BİTTİ!',kinetik:'KİTAPLAR GELDİ!'}}}
+];
+
 // sk: zekâ 0-1, dm: hasar çarpanı
 const FOES = [
   {ad:'Çırak Ali',     ac:'Daha yeni başladı.',        soz:'Bak Ali, bak. Çırak Ali geldi.',         hp:80,  sk:.02,dm:.55,c:'#3a7fd5',hat:'kep',    sc:'okul',   pw:[]},
@@ -42,7 +68,8 @@ const FOES = [
   {ad:'Fırtına Ali',   ac:'Hortum çıkarır.',           soz:'Rüzgâr esti. Ali uçtu.',                 hp:134, sk:.57,dm:.8,c:'#1597b8',hat:'sac',    sc:'sahil-gece', pw:['hortum','aduket','cift','hiz']},
   {ad:'Profesör Ali',  ac:'Zamanı büker, eşya fırlatır.',soz:'Saat durdu. Sandalye uçtu.',           hp:140, sk:.62,dm:.84,c:'#8b8f99',hat:'gozluk', sc:'okul-gece', pw:['zaman','kinetik','isin']},
   {ad:'Bombacı Ali',   ac:'Yanına yaklaşırsan patlar.',soz:'Kaç Ali, kaç. Fitil yandı.',             hp:148, sk:.67,dm:.86, c:'#d9480f',hat:'fitil',  sc:'mahalle-gece',pw:['patlama','kinetik','ok']},
-  {ad:'Nükleer Ali',   ac:'Son rakip. Göğe dikkat et.',soz:'Gökte ne var? Gökte füze var.',          hp:165, sk:.74,dm:.9,c:'#c9a400',hat:'baret',  sc:'volkan', pw:['nukleer','aduket','isin','hortum','cift']}
+  {ad:'Nükleer Ali',   ac:'Mahallenin en güçlüsü. Göğe dikkat et.',soz:'Gökte ne var? Gökte füze var.',          hp:165, sk:.74,dm:.9,c:'#c9a400',hat:'baret',  sc:'volkan', pw:['nukleer','aduket','isin','hortum','cift']},
+  ...USTA
 ];
 
 // Açılar: 0 aşağı, 90 ileri, 180 yukarı, -90 geri. T gövde eğimi, A/B ön-arka kol, L/R ön-arka bacak
@@ -89,7 +116,9 @@ const MOVE = {
 // İki kişilik kadro: herkesin altı tuşluk hazır güç takımı var, hepsi eşit can ve güçte.
 const KADRO = [
   {ad:'Cin Ali', c:'#e0301e', hat:'kirmizi', pw:['aduket','ok','isin','hortum','kinetik','nukleer']},
-  ...[['bicak','kac','aduket','hiz','zaman','patlama'], ['bicak','kilic','isin','gorunmez','patlama','nukleer'], ['ok','kac','gorunmez','hortum','zaman','nukleer'], ['aduket','kilic','hiz','patlama','kac','nukleer'], ['gorunmez','isin','bicak','hortum','patlama','nukleer'], ['kilic','isin','kac','aduket','patlama','nukleer'], ['hortum','aduket','hiz','kinetik','isin','nukleer'], ['zaman','kinetik','isin','aduket','hortum','nukleer'], ['patlama','kinetik','ok','bicak','zaman','nukleer'], ['nukleer','aduket','isin','hortum','patlama','zaman']].map((pw, i) => ({ad: FOES[i].ad, c: FOES[i].c, hat: FOES[i].hat, pw}))
+  ...[['bicak','kac','aduket','hiz','zaman','patlama'], ['bicak','kilic','isin','gorunmez','patlama','nukleer'], ['ok','kac','gorunmez','hortum','zaman','nukleer'], ['aduket','kilic','hiz','patlama','kac','nukleer'], ['gorunmez','isin','bicak','hortum','patlama','nukleer'], ['kilic','isin','kac','aduket','patlama','nukleer'], ['hortum','aduket','hiz','kinetik','isin','nukleer'], ['zaman','kinetik','isin','aduket','hortum','nukleer'], ['patlama','kinetik','ok','bicak','zaman','nukleer'], ['nukleer','aduket','isin','hortum','patlama','zaman'],
+    ['bicak','isin','kac','kilic','gorunmez','patlama'], ['ok','bicak','kac','aduket','hiz','nukleer'], ['kinetik','isin','gorunmez','bicak','zaman','patlama'], ['hortum','ok','hiz','aduket','kac','nukleer'], ['hiz','aduket','bicak','kinetik','patlama','nukleer'], ['kilic','isin','kac','gorunmez','bicak','nukleer'],
+    ['bicak','kinetik','isin','patlama','zaman','nukleer'], ['ok','hortum','isin','zaman','kac','nukleer'], ['kilic','kinetik','isin','aduket','hiz','nukleer'], ['ok','bicak','hortum','isin','kinetik','nukleer']].map((pw, i) => ({ad: FOES[i].kisa || FOES[i].ad, c: FOES[i].c, hat: FOES[i].hat, pw}))
 ];
-const YER = [['okul', 'Okul bahçesi'], ['mahalle', 'Mahalle'], ['dag', 'Dağ'], ['sahil', 'Sahil'], ['gece', 'Gece'], ['volkan', 'Yanardağ'],
+const YER = [['okul', 'Okul bahçesi'], ['mahalle', 'Mahalle'], ['dag', 'Dağ'], ['sahil', 'Sahil'], ['gece', 'Gece'], ['volkan', 'Yanardağ'], ['kampus', 'Üniversite'], ['kampus-gece', 'Üniversite, gece'], ['makam', 'Bakanlık'],
   ['okul-gece', 'Okul bahçesi, gece'], ['mahalle-gece', 'Mahalle, gece'], ['dag-gece', 'Dağ, gece'], ['sahil-gece', 'Sahil, gece']];

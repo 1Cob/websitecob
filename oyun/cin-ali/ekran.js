@@ -23,30 +23,32 @@ const oynar = () => !ekran && !duruk;
 function goster(id) {
   if (!id && document.body.classList.contains('touch')) tamEkran(); ekran = id; zemin(); secS = -1; secG = ''; for (const e of document.querySelectorAll('.scr')) e.hidden = e.id !== id;
   document.body.classList.toggle('idle', !G || !!G.demo); document.body.classList.toggle('anam', id === 'menu'); document.body.classList.toggle('iki', G?.vs === 'yerel'); if (id) $(id).scrollTop = 0; else document.activeElement?.blur();
-  if (id === 'menu') $('mOyna').textContent = S.open ? (S.open > 9 ? 'Tekrar dövüş' : 'Devam et') : 'Dövüşe başla'; if (id === 'menu') $('mSil').hidden = !ilerleme(); if (id === 'har') harita(); if (id === 'duk') dukkan(); if (id === 'sec') secCiz(); if (id === 'iki') ikiCiz(); temizle();
+  if (id === 'menu') $('mOyna').textContent = S.open ? (S.open >= FOES.length ? 'Tekrar dövüş' : 'Devam et') : 'Dövüşe başla'; if (id === 'menu') $('mSil').hidden = !ilerleme(); if (id === 'har') harita(); if (id === 'duk') dukkan(); if (id === 'sec') secCiz(); if (id === 'iki') ikiCiz(); temizle();
 }
 function demo() {
-  const lv = {}; for (const p in POW) lv[p] = 2; const n = 1 + (rnd(9) | 0), F = FOES[n], all = Object.keys(POW).filter(p => !POW[p].pasif);
-  newGame({ad: 'Cin Ali', c: '#e0301e', hat: 'kirmizi', hp: 130, dm: .8, reg: .3, lv, eq: all, sk: .7, bot: 1}, {ad: F.ad, c: F.c, hat: F.hat, hp: 130, dm: .8, reg: .3, lv, eq: F.pw.length ? F.pw : all, sk: .7, bot: 1}, {sc: demo.once ? F.sc : 'okul', demo: 1}); demo.once = 1; G.pt = 60;
+  const lv = {}; for (const p in POW) lv[p] = 2; const n = 1 + (rnd(FOES.length - 1) | 0), F = FOES[n], all = Object.keys(POW).filter(p => !POW[p].pasif);
+  newGame({ad: 'Cin Ali', c: '#e0301e', hat: 'kirmizi', hp: 130, dm: .8, reg: .3, lv, eq: all, sk: .7, bot: 1}, {ad: F.ad, c: F.c, hat: F.hat, hp: 130, dm: .8, reg: .3, lv, eq: F.pw.length ? F.pw.filter(p => p !== 'cift') : all, sk: .7, bot: 1, ek: F.ek && {...F.ek, of: ''}}, {sc: demo.once ? F.sc : 'okul', demo: 1}); demo.once = 1; G.pt = 60;
 }
 function dovus(n) {
-  sesAc(); const F = FOES[n], lv = {}; F.pw.forEach(p => lv[p] = 1 + (n > 7));
-  newGame({ad: 'Cin Ali', c: '#e0301e', hat: 'kirmizi', hp: 100 + S.st.can * 15, dm: 1 + S.st.kas * .1, reg: .1 * (1 + S.st.ene * .15), lv: S.lv, eq: [...S.eq]}, {...F, lv, eq: F.pw.filter(p => p !== 'cift'), dm: F.dm, reg: .06 + F.sk * .05, bot: 1}, {sc: F.sc, foe: n, soz: F.soz});
+  sesAc(); const F = FOES[n], lv = {}; F.pw.forEach(p => lv[p] = F.sv || 1 + (n > 7));
+  newGame({ad: 'Cin Ali', c: '#e0301e', hat: 'kirmizi', hp: 100 + S.st.can * 15, dm: 1 + S.st.kas * .1, reg: .1 * (1 + S.st.ene * .15), lv: S.lv, eq: [...S.eq]}, {...F, ad: F.kisa || F.ad, lv, eq: F.pw.filter(p => p !== 'cift'), dm: F.dm, reg: F.reg || .06 + F.sk * .05, bot: 1}, {sc: F.sc, foe: n, soz: F.soz});
   benim = 0; duruk = false; slotlar(); goster(''); hud(1);
 }
-const sira = () => Math.min(S.open, 9);
+const sira = () => Math.min(S.open, FOES.length - 1);
 function finish(won) {
   const n = G.foe, ilk = n >= S.open, d = Math.round(G.pts), b = won ? Math.round((200 + 60 * n) * (ilk ? 1 : .5)) : 0, p = G.perfect * 75, k = G.best * 10, t = d + b + p + k; S.pts += t; if (won && ilk) S.open = n + 1; save();
-  $('sBas').textContent = won ? (n === 9 && ilk ? 'Bütün Ali’leri yendin!' : FOES[n].ad + ' yenildi') : 'Bu sefer olmadı'; $('sYazi').textContent = won ? 'Aferin Ali, aferin.' : 'Kalk Ali, kalk. Güçlen, tekrar dene.';
+  $('sBas').textContent = won ? (n === FOES.length - 1 && ilk ? 'Bütün Ali’leri yendin!' : (FOES[n].kisa || FOES[n].ad) + ' yenildi') : 'Bu sefer olmadı'; $('sYazi').textContent = won ? (n === FOES.length - 1 ? 'Aferin Ali, aferin. Diploman hazır.' : n === 9 && ilk ? 'Aferin Ali. Ama bitmedi, ustalar geliyor.' : n === 15 && ilk ? 'Aferin Ali. Şimdi sıra okul yönetiminde.' : 'Aferin Ali, aferin.') : 'Kalk Ali, kalk. Güçlen, tekrar dene.';
   $('sDl').innerHTML = [['Vuruş puanı', d], won && [ilk ? 'Galibiyet' : 'Tekrar galibiyeti', b], k && ['En uzun kombo: ' + G.best, k], p && ['Hasarsız raund', p]].filter(Boolean).map(r => `<dt>${r[0]}</dt><dd>+${r[1]}</dd>`).join('') + `<dt class="top">Toplam puanın</dt><dd class="top">${S.pts}</dd>`;
-  $('sNext').textContent = won ? 'Sıradaki rakip' : 'Tekrar dövüş'; $('sNext').hidden = false; $('sNext').onclick = () => dovus(won ? sira() : n); $('sDuk').textContent = 'Güç dükkânı'; $('sDuk').onclick = () => { demo(); goster('duk'); }; goster('say');
+  $('sNext').textContent = won && S.open < FOES.length ? 'Sıradaki rakip' : 'Tekrar dövüş'; $('sNext').hidden = false; $('sNext').onclick = () => dovus(won ? sira() : n); $('sDuk').textContent = 'Güç dükkânı'; $('sDuk').onclick = () => { demo(); goster('duk'); }; goster('say');
 }
 const ic = p => `<svg class="ic" viewBox="0 0 24 24"><path d="${p.ic}"/></svg>`;
 function puan() { document.querySelectorAll('.puan').forEach(e => e.textContent = S.pts + ' puan'); }
 function harita() {
-  puan(); $('foes').innerHTML = FOES.map((f, i) => `<button class="foe ${i === S.open ? 'sira' : ''}" data-n="${i}" ${i > S.open ? 'disabled' : ''}><canvas width="336" height="320"></canvas><b>${f.ad}</b><small>${i > S.open ? 'Önce bir öncekini yen' : f.ac}</small></button>`).join('');
-  $('foes').querySelectorAll('canvas').forEach((c, i) => { const g = c.getContext('2d'), F = FOES[i], f = fighter(1, F); f.x = 0; f.y = GY; f.cur = cp(POSE[['idle', 'thW', 'bow', 'fly', 'guard', 'thW', 'raise', 'raise', 'charge', 'raise'][i]]); g.setTransform(1.62, 0, 0, 1.62, 168, 290 - GY * 1.62); sceneArka(g, F.sc); drawF(g, f, 20); });
+  puan(); $('foes').innerHTML = FOES.map((f, i) => (LIG[i] ? `<h3 class="lig">${LIG[i]}</h3>` : '') + `<button class="foe ${i === S.open ? 'sira' : ''}" data-n="${i}" ${i > S.open ? 'disabled' : ''}><canvas width="336" height="320"></canvas><b>${f.ad}</b><small>${i > S.open ? 'Önce bir öncekini yen' : f.ac}</small></button>`).join('');
+  $('foes').querySelectorAll('canvas').forEach((c, i) => { const g = c.getContext('2d'), F = FOES[i], f = fighter(1, F); f.x = 0; f.y = GY; f.cur = cp(POSE[['idle', 'thW', 'bow', 'fly', 'guard', 'thW', 'raise', 'raise', 'charge', 'raise'][i] || F.ps]); g.setTransform(1.62, 0, 0, 1.62, 168, 290 - GY * 1.62); sceneArka(g, F.sc); drawF(g, f, 20); });
+  if (S.open > 2) $('foes').querySelectorAll('.foe')[sira()].scrollIntoView({block: 'center'});
 }
+const LIG = {0: 'Mahalle', 10: 'Ustalar', 16: 'Okul yönetimi'};
 const bedel = id => { const l = S.lv[id] || 0; return Math.round(POW[id].fiyat * [1, .6, 1][l] / 10) * 10; };
 const nokta = (l, n) => `<span class="lv" aria-label="Seviye ${l}/${n}">${Array.from({length: n}, (_, i) => `<u class="${i < l ? 'on' : ''}"></u>`).join('')}</span>`;
 // tuş düzeni: S.eq[i] = i+1. tuştaki güç, boşsa null. secS: seçili tuş, secG: yer bekleyen güç
@@ -61,7 +63,7 @@ function duzen() {
 $('dSlot').onclick = e => { const b = e.target.closest('[data-ds]'); if (!b) return; const i = +b.dataset.ds; if (secG) koy(secG, i); else if (secS === i) secS = -1; else if (secS > -1 && (S.eq[secS] || S.eq[i])) { const a = S.eq[secS] || null; S.eq[secS] = S.eq[i] || null; S.eq[i] = a; secS = -1; } else secS = i; save(); dukkan(); $('dSlot').children[i].focus({preventScroll: true}); };
 $('dCik').onclick = () => { if (secG) secG = ''; else { S.eq[secS] = null; secS = -1; } save(); dukkan(); };
 function dukkan() {
-  puan(); duzen(); $('dSira').textContent = S.open > 9 ? 'Son rakiple dövüş' : 'Dövüş: ' + FOES[sira()].ad;
+  puan(); duzen(); $('dSira').textContent = S.open >= FOES.length ? 'Son rakiple dövüş' : 'Dövüş: ' + (FOES[sira()].kisa || FOES[sira()].ad);
   $('pows').innerHTML = Object.entries(POW).map(([id, p]) => { const l = S.lv[id] || 0, b = bedel(id), e = S.eq.indexOf(id); return `<div class="pw" style="--c:${p.c}"><div class="k">${ic(p)}</div><div><h3>${p.ad}${nokta(l, 3)}</h3><p>${p.ac}${p.pasif ? '' : ` ${p.en} enerji.`}</p></div><div class="alt">${l < 3 ? `<button data-al="${id}" ${S.pts < b ? 'disabled' : ''}>${l ? 'Güçlendir' : 'Al'}: ${b}</button>` : '<button disabled>En üst seviye</button>'}${l && !p.pasif ? `<button class="eq ${e > -1 ? 'on' : ''}" data-eq="${id}">${secG === id ? 'Tuş seç' : secS > -1 && e !== secS ? (secS + 1) + '. tuşa koy' : e > -1 ? 'Tuş ' + (e + 1) : 'Tuşa koy'}</button>` : ''}</div></div>`; }).join('');
   $('stats').innerHTML = Object.entries(STAT).map(([id, p]) => { const l = S.st[id], b = 150 * (l + 1); return `<div class="pw" style="--c:${p.c}"><div class="k">${ic(p)}</div><div><h3>${p.ad}${nokta(l, 5)}</h3><p>${p.ac}</p></div><div class="alt">${l < 5 ? `<button data-st="${id}" ${S.pts < b ? 'disabled' : ''}>Çalış: ${b}</button>` : '<button disabled>En üst seviye</button>'}</div></div>`; }).join('');
 }

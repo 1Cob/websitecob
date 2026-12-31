@@ -2,11 +2,11 @@
 let G = null, frame = 0, benim = 0;      // benim: bu cihazdaki oyuncunun sırası
 const cp = p => ({T: p.T, A: [...p.A], B: [...p.B], L: [...p.L], R: [...p.R]});
 function fighter(id, o) {
-  return {id, pl: id === 0, ad: o.ad, c: o.c, hat: o.hat, hp: o.hp, max: o.hp, dm: o.dm, reg: o.reg || .1, lv: o.lv || {}, eq: o.eq || [], sk: o.sk ?? .5, bot: o.bot,
+  return {id, pl: id === 0, ad: o.ad, c: o.c, hat: o.hat, hp: o.hp, max: o.hp, dm: o.dm, reg: o.reg || .1, lv: o.lv || {}, eq: o.eq || [], sk: o.sk ?? .5, bot: o.bot, ek: o.ek,
     x: id ? 690 : 310, y: GY, vx: 0, vy: 0, face: id ? -1 : 1, st: 'free', t: 0, en: 40, cds: {}, cur: cp(POSE.idle), in: {l: 0, r: 0, u: 0, d: 0, g: 0}, buf: {p: 0, k: 0, j: 0, w: 0}, wId: null,
     jumps: 0, chain: 0, chT: 0, inv: 0, slow: 0, hiz: 0, invis: 0, flash: 0, wins: 0, combo: 0, coT: 0, lag: o.hp, ai: {t: 30, seen: 500, dodge: 0, n: 0}, walk: 0, hop: 0, spin: 0};
 }
-function resetF(f) { Object.assign(f, {x: f.id ? 690 : 310, y: GY, vx: 0, vy: 0, face: f.id ? -1 : 1, st: 'free', t: 0, hp: f.max, lag: f.max, en: 40, cds: {}, inv: 0, slow: 0, hiz: 0, iz: [], invis: 0, combo: 0, chain: 0, vf: undefined, hop: 0, dead: 0, mv: null, cast: null}); f.buf = {p: 0, k: 0, j: 0, w: 0}; f.ai.t = 40; f.ai.n = 0; }
+function resetF(f) { Object.assign(f, {x: f.id ? 690 : 310, y: GY, vx: 0, vy: 0, face: f.id ? -1 : 1, st: 'free', t: 0, hp: f.max, lag: f.max, en: 40, cds: {}, inv: 0, slow: 0, hiz: 0, iz: [], invis: 0, combo: 0, chain: 0, vf: undefined, hop: 0, dead: 0, mv: null, cast: null, ofke: 0, sek: 0}); f.ai.kom = null; f.ai.sek = 60; f.buf = {p: 0, k: 0, j: 0, w: 0}; f.ai.t = 40; f.ai.n = 0; }
 function newGame(a, b, o = {}) {
   G = {f: [fighter(0, a), fighter(1, b)], sc: o.sc || 'okul', shots: [], fx: [], props: [], demo: o.demo, vs: o.vs, ev: [], foe: o.foe, round: 1, time: 60 * 60, ph: 'intro', pt: 0, stop: 0, shake: 0, white: 0, pts: 0, best: 0, soz: o.soz, cam: null, perfect: 0};
   scene(G.sc); startRound();
@@ -58,6 +58,7 @@ function usePow(f, id) {
 }
 function fire(f, id) {
   const o = other(f), m = LVX[f.lv[id]] || 1, d = f.face, L = f.lv[id], shot = s => G.shots.push({own: f, t: id, x: f.x + d * 50, y: f.y - 118, vx: 0, vy: 0, dmg: 8, r: 10, life: 200, kb: 5, stun: 18, a: 0, ...s});
+  if (f.ek?.laf?.[id]) fx('soz', clamp(f.x + f.face * 50, 160, W - 160), f.y - 168, {s: f.ek.laf[id], r: 26, d: 50, c: f.c});
   if (id === 'bicak') { for (let i = 0; i < 2 + L; i++) shot({x: f.x + d * (44 - i * 34), vx: d * 13, vy: f.y < GY ? 3.5 : 0, y: f.y - 120, dmg: 4.5 * m, kb: 2, stun: 14}); ses('fis'); }
   if (id === 'ok') { shot({vx: d * 20, vy: 0, dmg: 14 * m, kb: 7, stun: 22}); ses('fis'); }
   if (id === 'aduket') { shot({vx: d * 9.5, dmg: 15 * m, r: 17 + L * 3, kb: 10, up: L > 1 ? 6 : 0, stun: 24, soz: 'ADUKET!'}); ses('aduket'); if (f.pl) fx('soz', f.x, f.y - 190, {s: 'ADUKET!', r: 30, d: 40, c: '#1d63c4'}); }
@@ -66,7 +67,7 @@ function fire(f, id) {
   if (id === 'isin') { fx('duman', f.x, f.y, {c: '#7fd4ea', d: 24, r: 34}); let nx = o.x - o.face * 72; if (nx < 40 || nx > W - 40) nx = o.x + o.face * 72; f.x = clamp(nx, 36, W - 36); f.y = Math.min(GY, o.y); f.vy = f.vx = 0; f.face = Math.sign(o.x - f.x) || 1; f.inv = 10 + L * 5; fx('duman', f.x, f.y, {c: '#7fd4ea', d: 24, r: 34}); ses('isin'); }
   if (id === 'gorunmez') { f.invis = 180 + L * 70; o.ai.seen = f.x; fx('duman', f.x, f.y, {c: '#c9cede', d: 26, r: 40}); ses('isin'); }
   if (id === 'hiz') { f.hiz = 220 + L * 70; fx('halka', f.x, f.y - 80, {c: '#e06a00', r: 150, d: 24}); fx('soz', f.x, f.y - 190, {s: 'HIZLAN!', r: 26, d: 36, c: '#e06a00'}); ses('hiz'); }
-  if (id === 'kac') { const uc = v => v > 0 ? W - 60 : 60; let y = f.x < o.x ? -1 : 1; if (Math.abs(uc(y) - f.x) < 170) y = -y; f.st = 'kac'; f.t = 0; f.kx = uc(y); f.kd = y; f.inv = 12 + L * 4; f.cast = null; fx('duman', f.x, f.y, {c: '#fff', r: 40, d: 24}); ses('kac'); }
+  if (id === 'kac') { const uc = v => v > 0 ? W - 60 : 60; let y = f.x < o.x ? -1 : 1; if (Math.abs(uc(y) - f.x) < 170) y = -y; f.st = 'kac'; f.sek = 0; f.t = 0; f.kx = uc(y); f.kd = y; f.inv = 12 + L * 4; f.cast = null; fx('duman', f.x, f.y, {c: '#fff', r: 40, d: 24}); ses('kac'); }
   if (id === 'zaman') { o.slow = 120 + L * 50; fx('halka', f.x, f.y - 90, {c: '#d07a00', r: 700, d: 40}); ses('zaman'); }
   if (id === 'patlama') { const R = 160 + L * 25; fx('patlama', f.x, f.y - 70, {r: R, d: 34}); fx('halka', f.x, f.y - 70, {r: R * 1.4, d: 26, c: '#e0301e'}); G.shake = 18; ses('bum'); if (Math.hypot(o.x - f.x, o.y - f.y) < R) hurt(f, o, {dmg: 25 * m, kb: 15, up: 10, stun: 30, pierce: 1, snd: 'agir', soz: 'BOM!'}); }
   if (id === 'nukleer') { shot({x: o.invis > 0 ? f.ai.seen : o.x, y: -420, vy: 7, dmg: 44 * m, R: 150 + L * 20, life: 400}); ses('siren'); }
@@ -150,8 +151,8 @@ function stepF(f) {
   else if (f.st === 'down') { pose = 'down'; f.t -= k; if (f.t <= 0) { f.st = 'free'; f.inv = 34; } }
   else if (f.st === 'lift') { pose = 'fall'; if (!G.shots.some(s => s.got === f)) { f.st = 'fall'; f.vf = undefined; } }
   else if (f.st === 'kac') {      // geri kaçış: varana kadar vurulmaz
-    pose = 'kacis'; sp = .5; f.t += k1; f.face = -f.kd; f.vx = f.kd * 34 / k; f.vy = 0; f.inv = Math.max(f.inv, 6);
-    if ((f.kx - f.x) * f.kd < 34 || f.t > 45) { f.x = f.kx; f.vx = 0; f.st = g ? 'free' : 'air'; f.face = Math.sign(o.x - f.x) || f.face; fx('duman', f.x, f.y + 20, {c: '#fff', r: 26, d: 18}); }
+    pose = 'kacis'; sp = .5; f.t += k1; if (!f.sek) f.face = -f.kd; f.vx = f.kd * 34 / k; f.vy = 0; f.inv = Math.max(f.inv, 6);
+    if ((f.kx - f.x) * f.kd < 34 || f.t > 45) { f.x = f.kx; f.vx = 0; f.st = g ? 'free' : 'air'; f.sek = 0; f.face = Math.sign(o.x - f.x) || f.face; fx('duman', f.x, f.y + 20, {c: '#fff', r: 26, d: 18}); }
   }
   else if (f.st === 'win') { pose = 'win'; }
   // fizik
@@ -178,11 +179,62 @@ function animate(f, k, pose, sp) {
 function push() { const [a, b] = G.f; if (a.dead || b.dead || a.st === 'down' || b.st === 'down' || a.st === 'lift' || b.st === 'lift' || a.st === 'kac' || b.st === 'kac' || Math.abs(a.y - b.y) > 90) return; const dx = b.x - a.x, m = 50 - Math.abs(dx); if (m > 0) { const s = (dx || (a.id ? 1 : -1)) > 0 ? 1 : -1; a.x = clamp(a.x - s * m / 2, 36, W - 36); b.x = clamp(b.x + s * m / 2, 36, W - 36); if (Math.abs(b.x - a.x) < 49) { if (a.x <= 37 || a.x >= W - 37) b.x = a.x + s * 50; else a.x = b.x - s * 50; } } }
 
 /* ---------- rakip zekâsı ---------- */
+// kısa sıçrama: ustaların bedava sıyrılması. y: yön
+function sekme(f, y, u = 170) { if (f.x + y * 90 < 40 || f.x + y * 90 > W - 40) y = -y; f.st = 'kac'; f.sek = 1; f.t = 0; f.kd = y; f.kx = clamp(f.x + y * u, 45, W - 45); f.inv = Math.max(f.inv, 10); f.mv = f.cast = null; fx('duman', f.x, f.y + 20, {c: '#fff', r: 24, d: 16}); ses('kac'); }
+const bosta = f => f.st === 'free' || f.st === 'air';
+function komboSec(f, d) {
+  const L = f.ek.kom.filter(([a, b, ...q]) => { const g = q.filter(x => POW[x]); return d >= a && d <= b && (!g.length || f.en >= .75 * g.reduce((t, x) => t + POW[x].en, 0)) && (!POW[q[0]] || canUse(f, q[0])); });
+  if (!L.length) return false; let n = rnd(L.length) | 0; if (L.length > 1 && L[n] === f.ai.sonK) n = (n + 1) % L.length; f.ai.sonK = L[n]; f.ai.kom = L[n].slice(2); f.ai.kw = 0; return true;
+}
+// sıradaki kombo adımı. true dönerse bu karede başka karar verilmez
+function komboAdim(f, k, d, to, go) {
+  const a = f.ai, i = f.in, b = f.buf; if (!a.kom) return false;
+  if (['hurt', 'fall', 'down', 'lift', 'guard'].includes(f.st)) { a.kom = null; a.n = 0; a.t = 14; i.d = 0; return false; }
+  a.kw -= k; if (a.kw > 0 || !bosta(f) || a.n > 0) return true;
+  i.d = 0; const s = a.kom[0];
+  if (s === undefined) { a.kom = null; a.t = 62 - f.sk * 40 - (f.ofke ? 12 : 0) + rnd(20); go(0); return true; }       // kombo bitti: oyuncuya açık kapı
+  if (s === 'g') { if (d > 92 && (a.gy = (a.gy || 0) + k) < 70) { go(to); return true; } a.gy = 0; a.kom.shift(); return true; }
+  a.kom.shift(); go(0); a.kw = 6;
+  if (POW[s]) { if (canUse(f, s) && (f.y >= GY || POW[s].air)) { f.wId = s; b.w = 10; } else a.kw = 0; }
+  else if (s[0] === 'y') { if (d < 150) { a.n = +s[1]; a.n2 = 0; go(to); } }
+  else if (s === 't') { if (d < 170 || f.y < GY) { b.k = 6; go(d > 100 ? to : 0); } }
+  else if (s === 'c') { i.d = 1; b.k = 6; a.kw = 9; }
+  else if (s === 'a') { if (d < 130) { i.d = 1; b.p = 6; a.kw = 9; } }
+  else if (s === 'j') { b.j = 6; go(to); a.kw = 11; }
+  else if (s === 's') sekme(f, -to);
+  return true;
+}
+function usta(f, k, d, to, go) {      // ustaların kararları: true dönerse iş bitti
+  const o = other(f), a = f.ai, e = f.ek; a.sek -= k;
+  if (e.of && !f.ofke && f.hp < f.max * .45 && bosta(f)) { f.ofke = 1; f.en = 100; f.hiz = 210; f.reg0 ??= f.reg; f.inv = 45; a.kom = null; a.t = 24; fx('halka', f.x, f.y - 80, {c: f.c, r: 260, d: 34}); fx('soz', clamp(f.x + f.face * 50, 230, W - 230), f.y - 172, {s: e.of, r: 34, d: 80, c: f.c}); G.shake = 14; ses('hiz'); ses('bum'); }
+  f.reg0 ??= f.reg; f.reg = f.reg0 * (f.ofke ? 1.3 : 1);
+  if (a.sek <= 0 && bosta(f) && !(o.invis > 0)) {
+    const m = G.shots.find(q => q.own !== f && q.t !== 'nukleer' && !q.got && !(q.wait > 0) && Math.sign(q.vx) === Math.sign(f.x - q.x) && Math.abs(q.x - f.x) < 50 + Math.abs(q.vx) * 6), nk = G.shots.find(q => q.t === 'nukleer' && q.own !== f && q.y > 40 && Math.abs(q.x - f.x) < q.R + 10);
+    const y = o.st === 'atk' && d < 130 && o.t < 6 || o.st === 'cast' && o.cast?.id === 'patlama' && o.t > 14 && d < 200;
+    if (m || y || nk) {
+      if (rnd() < e.cv * (f.slow > 0 ? .4 : 1) + (f.ofke ? .06 : 0)) {
+        a.sek = 105 - e.cv * 40; a.kom = null; a.n = 0; f.in.d = 0; a.t = 8;
+        if (m && canUse(f, 'isin') && f.lv.isin && rnd() < .35) { a.kom = ['isin', rnd() < .5 ? 'y2' : 't']; a.kw = 0; }
+        else if (nk) sekme(f, f.x < nk.x ? -1 : 1, 260); else sekme(f, m && d > 240 && rnd() < .5 ? to : -to);
+        return true;
+      }
+      a.sek = 38;
+    }
+  }
+  if (komboAdim(f, k, d, to, go)) return true;
+  if (a.t > 0 || !bosta(f)) return false;
+  if (rnd() < .5 + f.sk * .4 && komboSec(f, d)) return true;
+  // enerji bekliyor: uzak dur, köşeye sıkışınca vur
+  if (d < 190 && f.en < 45 && rnd() < .55) { if ((to > 0 ? f.x < 110 : f.x > W - 110)) return false; go(-to); a.t = 18; return true; }
+  if (d > 330 && rnd() < .5) { go(rnd() < .5 ? to : 0); a.t = 16; return true; }
+  return false;
+}
 function think(f) {
   const o = other(f), a = f.ai, i = f.in, s = f.sk; if (G.ph !== 'fight') { i.l = i.r = i.d = i.u = 0; return; }
   const k = agir(f); a.t -= k; a.dodge -= k; if (!(o.invis > 0)) a.seen = o.x;
   const tx = o.invis > 0 ? a.seen + Math.sin(frame * .03) * 170 : a.seen, dx = tx - f.x, d = Math.abs(dx), to = Math.sign(dx) || 1;
   const go = v => { i.l = +(v < 0); i.r = +(v > 0); }, hold = (v, n) => { go(v); a.t = n; };
+  if (f.ek && usta(f, k, d, to, go)) { if (a.n > 0) { a.n2 -= k; if (a.n2 <= 0) { f.buf.p = 6; a.n--; a.n2 = 9; if (!a.n) a.kw = 12; } } return; }
   if (a.dodge <= 0) {
     const nk = G.shots.find(q => q.t === 'nukleer' && q.own !== f && Math.abs(q.x - f.x) < q.R + 30 && q.y > -300);
     if (nk) { a.dodge = 26; if (rnd() < .35 + s * .5) { i.d = 0; hold(f.x < nk.x ? -1 : 1, 26); if (f.x < 80) go(1); if (f.x > W - 80) go(-1); return; } }

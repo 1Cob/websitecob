@@ -40,6 +40,13 @@ const SARKI = {
     [-4, 0, '8 . . 12 . . 11 . 8 . . 3 . . 2 .'], [-5, 0, '7 . . 11 . . 14 . 13 - 14 - 11 - - .'],
     [5, 1, '12 - - - 17 - - - 20 - 19 - 17 - 15 -'], [0, 1, '15 - - - 12 - - - 19 - 15 - 14 - 12 -'],
     [1, 0, '13 - - - 17 - - - 20 - 17 - 13 - 12 -'], [-5, 0, '11 - 14 - 17 - 14 - 19 - - - . . 7 8']]},
+  patron: {kok: 246.94, bpm: 144, davul: 'k.hks.h.k.kks.ss', bas: '1.1.1.121.1.1.22', olcu: [
+    [0, 1, '0 - 0 0 3 - 0 - 6 - 5 - 3 - 0 -'], [0, 1, '0 - 0 0 3 - 0 - 7 - 6 - 5 - 3 -'],
+    [-4, 0, '8 - 8 8 12 - 8 - 7 - 5 - 3 - 0 -'], [-5, 0, '11 - 11 11 14 - 11 - 7 - - - . . . .'],
+    [0, 1, '12 . 15 . 12 . 15 . 12 . 15 . 12 - - -'], [1, 0, '13 . 17 . 13 . 17 . 13 . 17 . 13 - - -'],
+    [5, 1, '12 - 8 - 5 - 8 - 12 - 15 - 17 - 15 -'], [-5, 0, '14 - 11 - 7 - 11 - 14 - 17 - 19 - 23 -'],
+    [0, 1, '24 - 22 - 19 - 15 - 19 - 15 - 12 - 7 -'], [-4, 0, '20 - 19 - 15 - 12 - 15 - 12 - 8 - 3 -'],
+    [5, 1, '17 17 . 17 20 - 17 - 15 15 . 15 17 - 15 -'], [-5, 0, '14 14 . 14 17 - 14 - 11 - 7 - 11 - 14 -']]},
   menu: {kok: 261.63, bpm: 92, yumusak: 1, davul: '....h.......h...', bas: '1.......1.....2.', olcu: [
     [0, 0, '7 - - - 4 - 7 - 12 - - - - - 11 -'], [-3, 1, '9 - - - 4 - 9 - 12 - - - - - . .'],
     [5, 0, '9 - - - 12 - 14 - 16 - 14 - 12 - 9 -'], [7, 0, '11 - - - 7 - - - 14 - - - - - . .'],
@@ -47,7 +54,7 @@ const SARKI = {
     [5, 0, '9 - 12 - 17 - 16 - 14 - 12 - 9 - - -'], [7, 0, '11 - - - 14 - - - 12 - 11 - 7 - - -']]}
 };
 SARKI.sokak.davul = 'k.h.s.k.k.h.s.h.'; SARKI.final.davul = 'k.h.s.k.k.hks.h.'; SARKI.sokak.bas = SARKI.final.bas = '1.1.2.1.1.2.1.2.';
-const YERSARKI = {okul: 'sokak', mahalle: 'mahalle', dag: 'dag', sahil: 'sahil', gece: 'gece', volkan: 'final'};
+const YERSARKI = {okul: 'sokak', mahalle: 'mahalle', dag: 'dag', sahil: 'sahil', gece: 'gece', volkan: 'final', kampus: 'dag', makam: 'patron'};
 const EZGI = {}; for (const k in SARKI) EZGI[k] = SARKI[k].olcu.flatMap(o => n16(o[2]));
 let mz = 0, mzT = 0, mzS = '', mzG = null, kare = null;
 function nota(f, d, v, w, tip) {      // tip: 'darbe' ince kare dalga, yoksa düz dalga adı
@@ -69,7 +76,7 @@ function muzAdim(ad, i, w, dt, tur = 0) {
 // şu an hangi parça çalmalı: menülerde yumuşak parça, dövüşte yerin parçası, molada sessizlik
 function hangiSarki() {
   if (duruk || !G) return ''; const net = G.vs === 'net' && ag.faz === 'oyun';
-  return G.demo || G.ph === 'over' || (ekran && !net) ? 'menu' : G.foe === 8 ? 'final' : YERSARKI[G.sc.replace('-gece', '')] || 'sokak';
+  return G.demo || G.ph === 'over' || (ekran && !net) ? 'menu' : FOES[G.foe]?.sarki ? FOES[G.foe].sarki : G.foe === 8 ? 'final' : YERSARKI[G.sc.replace('-gece', '')] || 'sokak';
 }
 function muzikKur() { mzG = AC.createGain(); mzG.gain.value = .85; mzG.connect(out); const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) { re[i] = 2 / (i * Math.PI) * Math.sin(i * Math.PI * .5); im[i] = 2 / (i * Math.PI) * (1 - Math.cos(i * Math.PI * .5)); } kare = AC.createPeriodicWave(re, im); }
 let mzTur = 0;
